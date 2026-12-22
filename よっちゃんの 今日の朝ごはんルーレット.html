@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="朝ごはん" />
+  <meta name="theme-color" content="#FBF6F0" />
+  <title>よっちゃんの 今日の朝ごはんルーレット</title>
+  <meta name="description" content="なおやからよっちゃん（由絵さん）へ贈る、カフェ・パステル風の朝ごはん専用ルーレット。" />
+  <style>
+    :root {
+      --bg-ivory: #FBF6F0;
+      --bg-cream: #F6EDE4;
+      --surface: #FFFFFF;
+      --surface-soft: #FDF9F5;
+      --surface-blush: #F8ECEC;
+      --rose-light: #ECCFD3;
+      --rose: #C98B95;
+      --rose-deep: #A96773;
+      --rose-text: #8C4E5A;
+      --love-bg: #FFF1F3;
+      --love-border: #EABEC7;
+      --love-ink: #8E3F52;
+      --gold-light: #EBDAB8;
+      --gold: #C8A165;
+      --gold-deep: #96723B;
+      --ink: #3E2F34;
+      --ink-soft: #6D585F;
+      --ink-muted: #937E85;
+      --border: #E8DDD4;
+      --border-rose: #E5C9CE;
+      --shadow-sm: 0 4px 14px rgba(102, 72, 79, 0.06);
+      --shadow-md: 0 12px 32px rgba(102, 72, 79, 0.10);
+      --shadow-lg: 0 22px 56px rgba(68, 40, 48, 0.22);
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", Georgia, serif;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-cream);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(236, 207, 211, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(235, 218, 184, 0.42) 0%, transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(236, 207, 211, 0.25) 0%, transparent 48%),
+        linear-gradient(180deg, #FCF8F3 0%, #F7EFE7 100%);
+      padding: env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      overflow-x: clip;
+    }
+
+    @media (min-width: 560px) {
+      .app-shell {
+        padding: 30px 24px 36px;
+      }
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 4px 4px 18px;
+      position: relative;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface);
+      border-color: var(--border-rose);
+      color: var(--rose-text);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.is-active {
+      background: var(--surface-blush);
+      border-color: var(--rose);
+      color: var(--rose-text);
+    }
+
+    .greeting-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      color: var(--gold-deep);
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .ornament-line {
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+      display: inline-block;
+    }
+
+    .ornament-line.right {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .app-subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 20px 18px 22px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    /* Filter chips */
+    .chip-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin: -2px -2px 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chip-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--border-rose);
+      color: var(--ink);
+    }
+
+    .chip.is-active {
+      background: var(--rose-deep);
+      border-color: var(--rose-deep);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(169, 103, 115, 0.28);
+    }
+
+    .chip-count {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Wheel meta */
+    .wheel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .mini-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--gold-deep);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mini-link-btn:hover {
+      background: var(--bg-cream);
+      color: var(--ink);
+    }
+
+    /* Wheel Stage */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      aspect-ratio: 1 / 1;
+      margin: 8px auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-halo {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      left: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 218, 184, 0.22) 55%, rgba(201, 139, 149, 0.14) 72%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .wheel-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow:
+        0 14px 36px rgba(105, 68, 77, 0.16),
+        0 2px 6px rgba(150, 114, 59, 0.12);
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 40px;
+      z-index: 6;
+      filter: drop-shadow(0 4px 8px rgba(102, 72, 79, 0.24));
+      transform-origin: 50% 10px;
+      transition: transform 0.08s ease;
+    }
+
+    .wheel-pointer.tick {
+      transform: translateX(-50%) rotate(-12deg);
+    }
+
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FDF4EC 65%, #F4E4D8 100%);
+      box-shadow:
+        0 6px 18px rgba(112, 74, 83, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--rose-text);
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .wheel-hub:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.05);
+      box-shadow: 0 8px 24px rgba(169, 103, 115, 0.26);
+    }
+
+    .wheel-hub:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .wheel-hub:disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .wheel-hub-dot {
+      font-size: 11px;
+      color: var(--gold-deep);
+      margin-bottom: 1px;
+      line-height: 1;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 14px 22px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #CA8E98 0%, #B2707C 100%);
+      box-shadow:
+        0 8px 22px rgba(169, 103, 115, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(169, 103, 115, 0.36);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border-rose);
+      border-radius: var(--radius-pill);
+      padding: 11px 18px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--rose-text);
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      transition: background-color 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-blush);
+      border-color: var(--rose);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Inline latest result chip under button */
+    .last-result-bar {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: var(--love-bg);
+      border: 1px solid var(--love-border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .last-result-bar.is-show {
+      display: flex;
+    }
+
+    .last-result-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .last-result-text strong {
+      color: var(--love-ink);
+    }
+
+    .last-result-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--love-border);
+      background: #FFFFFF;
+      color: var(--love-ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* Daily Letter */
+    .daily-note-card {
+      margin-top: 16px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 241, 243, 0.92) 100%);
+      border: 1px solid var(--love-border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .daily-note-seal {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F6E9D2 0%, #E7CE9F 100%);
+      color: var(--gold-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .daily-note-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gold-deep);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .daily-note-text {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .daily-note-sign {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: var(--rose-text);
+      text-align: right;
+      font-family: var(--font-serif);
+      letter-spacing: 0.06em;
+    }
+
+    /* History */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+    }
+
+    .history-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Breakfast Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-bread { background: #F7E9EC; color: #92525F; }
+    .badge-rice { background: #F5ECE1; color: #7C5B3E; }
+    .badge-light { background: #E9EFE8; color: #4A634C; }
+    .badge-treat { background: #F7F0DE; color: #876832; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0 0 18px;
+    }
+
+    /* Rock-solid Modals */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(54, 37, 42, 0.50);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      padding: 18px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 9999;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 396px;
+      margin: auto;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCF6F1 100%);
+      border: 2px solid var(--gold-light);
+      border-radius: 28px;
+      padding: 24px 20px 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      flex-shrink: 0;
+      animation: modalPopSafe 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes modalPopSafe {
+      from {
+        opacity: 0.92;
+        transform: translateY(12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      z-index: 2;
+    }
+
+    .result-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--gold-deep);
+      margin-bottom: 10px;
+      padding: 0 28px;
+    }
+
+    .result-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.38;
+      margin: 0 0 8px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .result-note {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      text-wrap: balance;
+    }
+
+    /* Love Message Card inside popup */
+    .love-box {
+      border-radius: 20px;
+      padding: 15px 14px 13px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #FFF3F5 0%, #FCE9EC 60%, #FAF0E2 100%);
+      border: 1.5px solid var(--love-border);
+      text-align: center;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(182, 108, 124, 0.12);
+    }
+
+    .love-box.is-golden {
+      background: linear-gradient(135deg, #FFF9EB 0%, #F8E8C8 55%, #FCECEF 100%);
+      border-color: var(--gold);
+      box-shadow: 0 8px 22px rgba(200, 161, 101, 0.24);
+    }
+
+    .love-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold-deep);
+      margin-bottom: 6px;
+    }
+
+    .love-headline {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--love-ink);
+      margin: 0 0 6px;
+      letter-spacing: 0.03em;
+      text-wrap: balance;
+    }
+
+    .love-sub {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .love-ticket-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--gold);
+      color: var(--gold-deep);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .love-signature {
+      margin: 8px 0 0;
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: var(--rose-text);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-sub-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .fav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .fav-btn.is-fav {
+      color: #C96A79;
+      border-color: var(--border-rose);
+      background: var(--surface-blush);
+    }
+
+    .fav-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Settings & Menu Manage Modal */
+    .manage-modal {
+      text-align: left;
+      padding: 22px 18px 20px;
+      max-width: 410px;
+    }
+
+    .manage-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      margin: 0 0 14px;
+      padding-right: 34px;
+      color: var(--ink);
+    }
+
+    .modal-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-cream);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 16px;
+    }
+
+    .modal-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .modal-switch-btn.is-active {
+      background: var(--surface);
+      color: var(--rose-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .manage-section {
+      display: none;
+    }
+
+    .manage-section.is-active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(201, 139, 149, 0.16);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .add-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-rose);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .menu-item-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .menu-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .menu-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .del-btn:hover {
+      background: #F7E8EA;
+      color: #A94F5E;
+    }
+
+    .danger-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 0;
+      font-family: var(--font-sans);
+    }
+
+    .danger-link:hover {
+      color: #A94F5E;
+    }
+
+    /* Confetti sits behind the popup card */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(62, 47, 52, 0.94);
+      color: #FFFBF7;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 10010;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="効果音のオン・オフ" title="効果音">
+          <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="メニュー編集・設定を開く" title="メニュー編集・設定">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="greeting-row">
+        <span class="ornament-line"></span>
+        <span id="greetingText">おはよう、よっちゃん</span>
+        <span class="ornament-line right"></span>
+      </div>
+      <h1 class="app-title">今日の朝ごはんルーレット</h1>
+      <p class="app-subtitle">朝のはじまりを、ちょっと楽しく。</p>
+    </header>
+
+    <main>
+      <section class="card" aria-label="朝ごはんルーレット">
+        <div id="categoryChips" class="chip-strip" role="group" aria-label="ジャンル絞り込み"></div>
+
+        <div class="wheel-meta">
+          <span id="wheelCountLabel">候補 8 品</span>
+          <button id="shuffleBtn" type="button" class="mini-link-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>候補を入れ替え</span>
+          </button>
+        </div>
+
+        <div id="wheelContent">
+          <div class="wheel-stage">
+            <div class="wheel-halo"></div>
+            <div id="wheelPointer" class="wheel-pointer" aria-hidden="true">
+              <svg viewBox="0 0 34 40" width="34" height="40">
+                <path d="M17 38 C17 38 4 19 4 12 C4 5.5 9.8 1 17 1 C24.2 1 30 5.5 30 12 C30 19 17 38 17 38 Z" fill="url(#goldPin)" stroke="#8B6834" stroke-width="1.3"/>
+                <circle cx="17" cy="12" r="4.5" fill="#FFFDF9"/>
+                <defs>
+                  <linearGradient id="goldPin" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#F2DFB8"/>
+                    <stop offset="55%" stop-color="#CFA96D"/>
+                    <stop offset="100%" stop-color="#A67E43"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="wheel-canvas-wrap">
+              <canvas id="wheelCanvas" width="688" height="688"></canvas>
+            </div>
+            <button id="hubSpinBtn" class="wheel-hub" type="button" aria-label="ルーレットを回す">
+              <span class="wheel-hub-dot">✦</span>
+              <span id="hubLabel">まわす</span>
+            </button>
+          </div>
+
+          <button id="spinBtn" class="btn-primary" type="button">
+            <span>朝ごはんをまわす</span>
+          </button>
+
+          <div id="lastResultBar" class="last-result-bar">
+            <span id="lastResultText" class="last-result-text"></span>
+            <button id="reopenResultBtn" type="button" class="last-result-btn">結果を見る</button>
+          </div>
+        </div>
+
+        <div id="wheelEmpty" class="empty-state" style="display:none;">
+          <p class="empty-state-title">まだ登録がありません</p>
+          <p class="empty-state-desc">このジャンルやお気に入りにはメニューがありません。<br />右上の歯車ボタンから追加・お気に入り登録ができます。</p>
+          <button id="resetFilterBtn" type="button" class="btn-secondary">「すべて」を表示する</button>
+        </div>
+      </section>
+
+      <div class="daily-note-card">
+        <div class="daily-note-seal" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="daily-note-label">MORNING LOVE LETTER</div>
+          <p id="dailyNoteText" class="daily-note-text">よっちゃん好き！今日もいい一日にしようね。</p>
+          <p id="dailyNoteSign" class="daily-note-sign">— なおやより</p>
+        </div>
+      </div>
+
+      <section id="historyCard" class="card" style="display:none;" aria-label="最近の朝ごはん">
+        <div class="section-head">
+          <h2 class="section-title">最近の朝ごはん</h2>
+          <button id="clearHistoryBtn" type="button" class="mini-link-btn">履歴を消す</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      With love from <span id="footerSender">なおや</span> to <span id="footerName">よっちゃん</span>
+    </footer>
+  </div>
+
+  <!-- RESULT POPUP MODAL -->
+  <div id="resultModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+    <div class="modal-card">
+      <button id="closeResultBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      <div class="result-kicker">
+        <span>✦</span>
+        <span id="resultKickerText">よっちゃんへの 朝のひと皿</span>
+        <span>✦</span>
+      </div>
+      <div id="resultBadges" class="result-badges"></div>
+      <h2 id="resultTitle" class="result-title"></h2>
+      <p id="resultNote" class="result-note"></p>
+
+      <div id="loveBox" class="love-box">
+        <div id="loveTag" class="love-tag"></div>
+        <p id="loveHeadline" class="love-headline"></p>
+        <p id="loveSub" class="love-sub"></p>
+        <div id="loveTicketBadge" class="love-ticket-badge" style="display:none;"></div>
+        <p id="loveSignature" class="love-signature"></p>
+      </div>
+
+      <div class="modal-actions">
+        <button id="decideBtn" class="btn-primary" type="button">これに決定！</button>
+        <div class="modal-sub-row">
+          <button id="respinBtn" class="btn-secondary" type="button">もういちど回す</button>
+          <button id="resultFavBtn" class="fav-btn" style="width:44px;height:44px;" type="button" aria-label="お気に入りにする">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE / SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manageHeading">
+    <div class="modal-card manage-modal">
+      <button id="closeSettingsBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      <h2 id="manageHeading" class="manage-title">朝ごはんメニュー・設定</h2>
+
+      <div class="modal-switch" role="tablist">
+        <button type="button" class="modal-switch-btn is-active" data-manage="menus">メニュー編集</button>
+        <button type="button" class="modal-switch-btn" data-manage="prefs">名前・愛の言葉</button>
+      </div>
+
+      <!-- Menu Edit Section -->
+      <div id="manage-menus" class="manage-section is-active">
+        <form id="addMenuForm" class="add-box">
+          <div class="field">
+            <label for="newName">新しい朝ごはんを追加</label>
+            <input id="newName" type="text" placeholder="例：はちみつバタートースト" maxlength="24" required />
+          </div>
+          <div class="field-grid">
+            <div class="field" style="margin-bottom:8px;">
+              <label for="newCategory">ジャンル</label>
+              <select id="newCategory">
+                <option value="bread">パン派</option>
+                <option value="rice">ごはん派</option>
+                <option value="light">サクッと・軽め</option>
+                <option value="treat">ごほうび朝ごはん</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="newTime">目安</label>
+              <input id="newTime" type="text" placeholder="例：5分" maxlength="10" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="newNote">ひとことメモ（任意）</label>
+            <input id="newNote" type="text" placeholder="例：あたたかいカフェオレと一緒に" maxlength="60" />
+          </div>
+          <button type="submit" class="btn-primary" style="min-height:42px;padding:10px 16px;font-size:13.5px;">メニューに追加する</button>
+        </form>
+
+        <div id="menuList" class="menu-list"></div>
+      </div>
+
+      <!-- Preferences Section -->
+      <div id="manage-prefs" class="manage-section">
+        <form id="settingsForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="settingName">呼び名（奥様）</label>
+              <input id="settingName" type="text" maxlength="16" placeholder="よっちゃん" />
+            </div>
+            <div class="field">
+              <label for="settingSender">送り主（あなた）</label>
+              <input id="settingSender" type="text" maxlength="16" placeholder="なおや" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="settingNotes">朝の愛のメッセージ（1行に1つ）</label>
+            <textarea id="settingNotes" rows="5" placeholder="よっちゃん好き！今日もいい一日にしようね。"></textarea>
+          </div>
+          <div class="field">
+            <label for="settingTickets">朝のごほうびチケット（1行に1つ）</label>
+            <textarea id="settingTickets" rows="4" placeholder="明日の朝は「なおやがコーヒーいれます」券"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="min-height:46px;margin-top:4px;">保存する</button>
+        </form>
+        <div style="margin-top:14px;text-align:right;">
+          <button id="resetAllBtn" type="button" class="danger-link">初期メニューと設定に戻す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmMessage" style="z-index: 10005;">
+    <div class="modal-card" style="max-width: 340px; padding: 24px 20px 20px;">
+      <p id="confirmMessage" style="margin: 0 0 18px; font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: var(--ink);"></p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary">やめる</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary" style="min-height: 44px; padding: 10px 14px; font-size: 13.5px;">はい</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "yoshie_breakfast_roulette_v3";
+
+      const CATEGORIES = [
+        { id: "all", label: "すべて" },
+        { id: "fav", label: "お気に入り", icon: "♥" },
+        { id: "bread", label: "パン派" },
+        { id: "rice", label: "ごはん派" },
+        { id: "light", label: "サクッと・軽め" },
+        { id: "treat", label: "ごほうび" }
+      ];
+
+      const CAT_META = {
+        bread: { label: "パン派", badge: "badge-bread" },
+        rice: { label: "ごはん派", badge: "badge-rice" },
+        light: { label: "サクッと・軽め", badge: "badge-light" },
+        treat: { label: "ごほうび朝ごはん", badge: "badge-treat" }
+      };
+
+      const WHEEL_PALETTE = [
+        { bg: "#FBF3EE", text: "#4F383F" },
+        { bg: "#F0D7DA", text: "#4B3038" },
+        { bg: "#F6E7D1", text: "#533F2B" },
+        { bg: "#E9EFE6", text: "#384B3A" },
+        { bg: "#F5DFE2", text: "#4F3239" },
+        { bg: "#FFFFFF", text: "#4A383E" },
+        { bg: "#F3E4DF", text: "#4E373C" },
+        { bg: "#EFE8DC", text: "#4F4030" }
+      ];
+
+      const DEFAULT_MENUS = [
+        { id: "b1", name: "バタートースト＆目玉焼き", short: "バタートースト", cat: "bread", time: "10分", note: "香ばしいトーストと半熟たまごの王道モーニング。" },
+        { id: "b2", name: "とろけるチーズトースト", short: "チーズトースト", cat: "bread", time: "5分", note: "はちみつをちょっと垂らしても絶品！" },
+        { id: "b3", name: "ハムチーズホットサンド", short: "ホットサンド", cat: "bread", time: "10分", note: "サクッと香ばしくて、朝から幸せな気分に。" },
+        { id: "b4", name: "フレンチトースト", short: "フレンチトースト", cat: "bread", time: "15分", note: "ふわふわ甘いごちそうトースト。メープルを添えて。" },
+        { id: "b5", name: "アボカドトースト", short: "アボカドトースト", cat: "bread", time: "10分", note: "レモンと黒こしょうで、おうちカフェ気分。" },
+        { id: "b6", name: "ピザトースト", short: "ピザトースト", cat: "bread", time: "10分", note: "ピーマンとチーズたっぷり。なつかしいおいしさ。" },
+        { id: "b7", name: "クロワッサン＆カフェオレ", short: "クロワッサン", cat: "bread", time: "5分", note: "ゆったり香りを楽しみながら、やさしい朝時間。" },
+        { id: "b8", name: "たまごかけごはん", short: "TKG＆味噌汁", cat: "rice", time: "5分", note: "あたたかいお味噌汁を添えれば、ほっとする和の朝。" },
+        { id: "b9", name: "焼き鮭＆あったかごはん", short: "焼き鮭ごはん", cat: "rice", time: "15分", note: "パリッと焼いた鮭で、しっかりエネルギーチャージ。" },
+        { id: "b10", name: "納豆ごはん＆海苔", short: "納豆ごはん", cat: "rice", time: "5分", note: "ねぎをたっぷり。シンプルがいちばんおいしい朝。" },
+        { id: "b11", name: "おにぎり＆具だくさん味噌汁", short: "おにぎり味噌汁", cat: "rice", time: "10分", note: "好きな具をにぎって、心まであたたまる朝ごはん。" },
+        { id: "b12", name: "しらす＆梅のお茶漬け", short: "しらすお茶漬け", cat: "rice", time: "5分", note: "寝起きの体にもさらっとやさしい一杯。" },
+        { id: "b13", name: "だし巻き卵ごはん", short: "だし巻きごはん", cat: "rice", time: "15分", note: "おだしの香りで、穏やかな一日のスタート。" },
+        { id: "b14", name: "フルーツヨーグルト", short: "ヨーグルト", cat: "light", time: "3分", note: "好きなフルーツとはちみつで、すっきり軽やかに。" },
+        { id: "b15", name: "グラノーラ＆ミルク", short: "グラノーラ", cat: "light", time: "3分", note: "忙しい朝の味方。ザクザク食感が楽しい。" },
+        { id: "b16", name: "コーンスープ＆ロールパン", short: "スープ＆パン", cat: "light", time: "5分", note: "あたたかいスープで、朝の体がぽかぽか。" },
+        { id: "b17", name: "バナナ＆カフェラテ", short: "バナナ＆ラテ", cat: "light", time: "3分", note: "時間がない朝もムリせず、やさしくスタート。" },
+        { id: "b18", name: "オートミール＆りんご", short: "オートミール", cat: "light", time: "5分", note: "シナモンを少しふって、香りまで楽しむ朝。" },
+        { id: "b19", name: "ふわふわパンケーキ", short: "パンケーキ", cat: "treat", time: "20分", note: "休日の朝みたいに、特別なしあわせ時間。" },
+        { id: "b20", name: "カフェでモーニング", short: "カフェ朝ごはん", cat: "treat", time: "お外", note: "お気に入りのカフェで、コーヒーまでゆっくり。" },
+        { id: "b21", name: "スクランブルエッグ＆ベーコン", short: "エッグ＆ベーコン", cat: "treat", time: "15分", note: "ホテルの朝ごはん気分で、ちょっと贅沢に。" },
+        { id: "b22", name: "たまごサンド", short: "たまごサンド", cat: "treat", time: "15分", note: "紅茶やコーヒーによく合う、やさしいふわふわ感。" },
+        { id: "b23", name: "フルーツサンド＆紅茶", short: "フルーツサンド", cat: "treat", time: "お外/買い", note: "かわいい断面を見るだけで朝からうれしくなる。" },
+        { id: "b24", name: "パン屋さんの朝ごはん", short: "パン屋さん", cat: "treat", time: "お外/買い", note: "焼きたてのいい香りをテイクアウトして。" }
+      ];
+
+      const DEFAULT_NOTES = [
+        "よっちゃん好き！今日もいい一日にしようね。",
+        "おはよう、よっちゃん！大好きだよ。",
+        "よっちゃんの朝が笑顔ではじまりますように。好き！",
+        "世界一だいすきなよっちゃんへ。今日も応援してるよ！",
+        "よっちゃん大好き！ムリしすぎないでね。",
+        "いってらっしゃい、よっちゃん！会えるの楽しみにしてるよ。",
+        "よっちゃんの笑顔がいちばん好き！今日もよろしくね。",
+        "いつも本当にありがとう、よっちゃん。愛してるよ！"
+      ];
+
+      const DEFAULT_TICKETS = [
+        "明日の朝は「なおやがコーヒーいれます」券",
+        "好きなパン屋さんの「朝ごはん買ってくる」券",
+        "休日の「カフェモーニングおごり」券",
+        "明日の朝の「お皿洗いぜんぶなおや担当」券",
+        "なおやの「朝ハグ＆全力応援」券"
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) throw new Error("empty");
+          const parsed = JSON.parse(raw);
+          return {
+            menus: Array.isArray(parsed.menus) && parsed.menus.length ? parsed.menus : DEFAULT_MENUS.map(m => ({ ...m })),
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : ["b4", "b7", "b19", "b20"],
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            settings: {
+              name: parsed.settings?.name || "よっちゃん",
+              sender: parsed.settings?.sender || "なおや",
+              notes: Array.isArray(parsed.settings?.notes) && parsed.settings.notes.length ? parsed.settings.notes : [...DEFAULT_NOTES],
+              tickets: Array.isArray(parsed.settings?.tickets) && parsed.settings.tickets.length ? parsed.settings.tickets : [...DEFAULT_TICKETS]
+            },
+            soundOn: Boolean(parsed.soundOn)
+          };
+        } catch {
+          return {
+            menus: DEFAULT_MENUS.map(m => ({ ...m })),
+            favorites: ["b4", "b7", "b19", "b20"],
+            history: [],
+            settings: {
+              name: "よっちゃん",
+              sender: "なおや",
+              notes: [...DEFAULT_NOTES],
+              tickets: [...DEFAULT_TICKETS]
+            },
+            soundOn: false
+          };
+        }
+      }
+
+      let state = loadState();
+      let activeCategory = "all";
+      let currentWheelItems = [];
+      let currentRotation = 0;
+      let isSpinning = false;
+      let lastSliceIndex = -1;
+      let activeResultItem = null;
+      let lastResultSnapshot = null;
+      let toastTimer = null;
+      let audioCtx = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      // Elements
+      const greetingText = document.getElementById("greetingText");
+      const footerName = document.getElementById("footerName");
+      const footerSender = document.getElementById("footerSender");
+      const dailyNoteText = document.getElementById("dailyNoteText");
+      const dailyNoteSign = document.getElementById("dailyNoteSign");
+      const categoryChips = document.getElementById("categoryChips");
+      const wheelCanvas = document.getElementById("wheelCanvas");
+      const wheelPointer = document.getElementById("wheelPointer");
+      const wheelCountLabel = document.getElementById("wheelCountLabel");
+      const wheelContent = document.getElementById("wheelContent");
+      const wheelEmpty = document.getElementById("wheelEmpty");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const spinBtn = document.getElementById("spinBtn");
+      const hubSpinBtn = document.getElementById("hubSpinBtn");
+      const hubLabel = document.getElementById("hubLabel");
+      const lastResultBar = document.getElementById("lastResultBar");
+      const lastResultText = document.getElementById("lastResultText");
+      const reopenResultBtn = document.getElementById("reopenResultBtn");
+      const resetFilterBtn = document.getElementById("resetFilterBtn");
+      const historyCard = document.getElementById("historyCard");
+      const historyList = document.getElementById("historyList");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const soundToggle = document.getElementById("soundToggle");
+      const soundIcon = document.getElementById("soundIcon");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const addMenuForm = document.getElementById("addMenuForm");
+      const menuList = document.getElementById("menuList");
+      const settingsForm = document.getElementById("settingsForm");
+      const settingName = document.getElementById("settingName");
+      const settingSender = document.getElementById("settingSender");
+      const settingNotes = document.getElementById("settingNotes");
+      const settingTickets = document.getElementById("settingTickets");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+
+      const resultModal = document.getElementById("resultModal");
+      const closeResultBtn = document.getElementById("closeResultBtn");
+      const resultKickerText = document.getElementById("resultKickerText");
+      const resultBadges = document.getElementById("resultBadges");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultNote = document.getElementById("resultNote");
+      const loveBox = document.getElementById("loveBox");
+      const loveTag = document.getElementById("loveTag");
+      const loveHeadline = document.getElementById("loveHeadline");
+      const loveSub = document.getElementById("loveSub");
+      const loveTicketBadge = document.getElementById("loveTicketBadge");
+      const loveSignature = document.getElementById("loveSignature");
+      const decideBtn = document.getElementById("decideBtn");
+      const respinBtn = document.getElementById("respinBtn");
+      const resultFavBtn = document.getElementById("resultFavBtn");
+      const toastEl = document.getElementById("toast");
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmMessage = document.getElementById("confirmMessage");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+      let confirmCallback = null;
+
+      function openConfirm(msg, onOk, okLabel = "はい") {
+        confirmMessage.textContent = msg;
+        confirmOkBtn.textContent = okLabel;
+        confirmCallback = onOk;
+        confirmModal.classList.add("is-open");
+        confirmModal.style.display = "flex";
+        syncBodyModalLock();
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove("is-open");
+        confirmModal.style.display = "none";
+        confirmCallback = null;
+        syncBodyModalLock();
+      }
+
+      confirmCancelBtn.addEventListener("click", closeConfirmModal);
+      confirmModal.addEventListener("click", e => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+      confirmOkBtn.addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2400);
+      }
+
+      function ensureAudio() {
+        try {
+          if (!state.soundOn) return null;
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playTick() {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch {}
+      }
+
+      function playChime() {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+            gain.gain.linearRampToValueAtTime(0.065, now + idx * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.075 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.6);
+          });
+        } catch {}
+      }
+
+      function updateSoundButton() {
+        soundToggle.classList.toggle("is-active", state.soundOn);
+        soundIcon.innerHTML = state.soundOn
+          ? `<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`
+          : `<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+      }
+
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        const name = state.settings.name || "よっちゃん";
+        const sender = state.settings.sender || "なおや";
+        let greet = `おはよう、${name}`;
+        if (hour >= 17 || hour < 4) greet = `明日の朝なににする？${name}`;
+        else if (hour >= 11 && hour < 17) greet = `こんにちは、${name}`;
+        greetingText.textContent = greet;
+        footerName.textContent = name;
+        footerSender.textContent = sender;
+        document.title = `${name}の 今日の朝ごはんルーレット`;
+
+        const daySeed = new Date().getDate() + new Date().getMonth() * 31;
+        const notes = state.settings.notes.length ? state.settings.notes : DEFAULT_NOTES;
+        dailyNoteText.textContent = notes[daySeed % notes.length];
+        dailyNoteSign.textContent = `— ${sender}より`;
+      }
+
+      function getFilteredMenus(cat) {
+        if (cat === "all") return state.menus;
+        if (cat === "fav") return state.menus.filter(m => state.favorites.includes(m.id));
+        return state.menus.filter(m => m.cat === cat);
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function renderCategoryChips() {
+        categoryChips.innerHTML = "";
+        CATEGORIES.forEach(c => {
+          const count = getFilteredMenus(c.id).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (activeCategory === c.id ? " is-active" : "");
+          btn.innerHTML = `${c.icon ? `<span>${c.icon}</span>` : ""}<span>${c.label}</span><span class="chip-count">${count}</span>`;
+          btn.addEventListener("click", () => {
+            if (isSpinning) return;
+            activeCategory = c.id;
+            renderCategoryChips();
+            pickWheelItems(false);
+          });
+          categoryChips.appendChild(btn);
+        });
+      }
+
+      function pickWheelItems(shuffle = false) {
+        const pool = getFilteredMenus(activeCategory);
+        if (pool.length === 0) {
+          currentWheelItems = [];
+          wheelContent.style.display = "none";
+          wheelEmpty.style.display = "block";
+          wheelCountLabel.textContent = "候補 0 品";
+          shuffleBtn.style.visibility = "hidden";
+          return;
+        }
+
+        wheelContent.style.display = "block";
+        wheelEmpty.style.display = "none";
+
+        const maxSlices = 8;
+        if (pool.length <= maxSlices) {
+          currentWheelItems = shuffle ? shuffleArray([...pool]) : [...pool];
+          shuffleBtn.style.visibility = pool.length > 1 ? "visible" : "hidden";
+          wheelCountLabel.textContent = `候補 ${pool.length} 品`;
+        } else {
+          currentWheelItems = shuffleArray([...pool]).slice(0, maxSlices);
+          shuffleBtn.style.visibility = "visible";
+          wheelCountLabel.textContent = `全 ${pool.length} 品から ${maxSlices} 品を表示`;
+        }
+
+        drawWheel();
+      }
+
+      function normalizeAngle(rad) {
+        const tau = Math.PI * 2;
+        return ((rad % tau) + tau) % tau;
+      }
+
+      function truncateForSlice(text, maxLen) {
+        return text.length <= maxLen ? text : text.slice(0, maxLen - 1) + "…";
+      }
+
+      function drawWheel() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const size = wheelCanvas.parentElement.clientWidth || 320;
+        const px = Math.round(size * dpr);
+        if (wheelCanvas.width !== px || wheelCanvas.height !== px) {
+          wheelCanvas.width = px;
+          wheelCanvas.height = px;
+        }
+        const ctx = wheelCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size / 2 - 4;
+        const innerR = outerR - 12;
+
+        const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+        rimGrad.addColorStop(0, "#EBD8B5");
+        rimGrad.addColorStop(0.5, "#C7A063");
+        rimGrad.addColorStop(1, "#E7D1A9");
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = rimGrad;
+        ctx.fill();
+
+        const items = currentWheelItems;
+        const n = items.length;
+        if (n === 0) return;
+        const sliceAngle = (Math.PI * 2) / n;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(currentRotation);
+
+        items.forEach((item, i) => {
+          const start = i * sliceAngle;
+          const end = start + sliceAngle;
+          const pal = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, innerR, start, end);
+          ctx.closePath();
+          ctx.fillStyle = pal.bg;
+          ctx.fill();
+
+          if (n > 1) {
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "rgba(200, 161, 101, 0.45)";
+            ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.rotate(start + sliceAngle / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = pal.text;
+          const fontSize = n <= 4 ? 14 : n <= 6 ? 12.5 : 11.5;
+          ctx.font = `600 ${fontSize}px "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+          const maxLen = n <= 3 ? 12 : n <= 6 ? 9 : 8;
+          const displayLabel = truncateForSlice(item.short || item.name, maxLen);
+          const maxTextWidth = Math.max(40, innerR - 64);
+          ctx.fillText(displayLabel, innerR - 14, 0, maxTextWidth);
+          ctx.restore();
+        });
+
+        ctx.beginPath();
+        ctx.arc(0, 0, innerR - 1, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(150, 114, 59, 0.25)";
+        ctx.stroke();
+
+        for (let i = 0; i < n; i++) {
+          const ang = i * sliceAngle;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * (outerR - 6), Math.sin(ang) * (outerR - 6), 2.7, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFBF4";
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function getCurrentPointerIndex() {
+        const n = currentWheelItems.length;
+        if (!n) return -1;
+        const sliceAngle = (Math.PI * 2) / n;
+        const pointerAngle = normalizeAngle(-Math.PI / 2 - currentRotation);
+        return Math.floor(pointerAngle / sliceAngle) % n;
+      }
+
+      function spinWheel() {
+        if (isSpinning || currentWheelItems.length === 0) return;
+        ensureAudio();
+        isSpinning = true;
+        spinBtn.disabled = true;
+        hubSpinBtn.disabled = true;
+        hubLabel.textContent = "•••";
+
+        const n = currentWheelItems.length;
+        const sliceAngle = (Math.PI * 2) / n;
+        const winnerIndex = Math.floor(Math.random() * n);
+        const margin = Math.min(0.22, sliceAngle * 0.22);
+        const insideOffset = margin + Math.random() * (sliceAngle - margin * 2);
+        const desiredAngleOnWheel = winnerIndex * sliceAngle + insideOffset;
+        const targetMod = normalizeAngle(-Math.PI / 2 - desiredAngleOnWheel);
+        const curMod = normalizeAngle(currentRotation);
+        const deltaMod = normalizeAngle(targetMod - curMod);
+        const fullSpins = 5 + Math.floor(Math.random() * 2);
+        const startRotation = currentRotation;
+        const totalDelta = fullSpins * Math.PI * 2 + deltaMod;
+        const duration = 3400 + Math.random() * 400;
+        const startTime = performance.now();
+        lastSliceIndex = getCurrentPointerIndex();
+
+        function easeOutQuint(t) {
+          return 1 - Math.pow(1 - t, 5);
+        }
+
+        function finishSpin() {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          hubSpinBtn.disabled = false;
+          hubLabel.textContent = "まわす";
+          const winner = currentWheelItems[getCurrentPointerIndex()] || currentWheelItems[winnerIndex];
+          try {
+            openResultModal(winner, true);
+          } catch {
+            showToast(`朝ごはんは「${winner?.name || ""}」！`);
+          }
+          playChime();
+          launchConfetti();
+        }
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          currentRotation = startRotation + totalDelta * easeOutQuint(t);
+          drawWheel();
+
+          const idx = getCurrentPointerIndex();
+          if (idx !== lastSliceIndex) {
+            lastSliceIndex = idx;
+            playTick();
+            wheelPointer.classList.add("tick");
+            setTimeout(() => wheelPointer.classList.remove("tick"), 70);
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            finishSpin();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function launchConfetti() {
+        try {
+          const canvas = document.getElementById("confettiCanvas");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+          const w = (canvas.width = window.innerWidth);
+          const h = (canvas.height = window.innerHeight);
+          const colors = ["#E7BAC2", "#D5A767", "#F2DFBB", "#C98B95", "#F8ECEC", "#CFD9CC"];
+          const pieces = Array.from({ length: 48 }, (_, i) => {
+            const fromLeft = i % 2 === 0;
+            return {
+              x: fromLeft ? w * 0.15 : w * 0.85,
+              y: h * 0.35 + (Math.random() - 0.5) * 80,
+              vx: (fromLeft ? 1 : -1) * (2.5 + Math.random() * 5.5),
+              vy: -Math.random() * 7 - 2,
+              size: 5 + Math.random() * 6,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.22,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              shape: Math.random() > 0.35 ? "petal" : "rect",
+              alpha: 1
+            };
+          });
+
+          const start = performance.now();
+          function draw(now) {
+            const t = now - start;
+            ctx.clearRect(0, 0, w, h);
+            let alive = 0;
+            pieces.forEach(p => {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.17;
+              p.vx *= 0.99;
+              p.rot += p.vrot;
+              if (t > 1200) p.alpha = Math.max(0, 1 - (t - 1200) / 800);
+              if (p.alpha <= 0 || p.y > h + 30) return;
+              alive++;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              if (p.shape === "petal") {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size * 0.85, p.size * 0.45, 0, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              }
+              ctx.restore();
+            });
+            if (alive > 0 && t < 2100) {
+              requestAnimationFrame(draw);
+            } else {
+              ctx.clearRect(0, 0, w, h);
+            }
+          }
+          requestAnimationFrame(draw);
+        } catch {}
+      }
+
+      function updateFavButtonIcon(btn, isFav) {
+        btn.classList.toggle("is-fav", isFav);
+        const path = btn.querySelector("svg path");
+        if (path) path.setAttribute("fill", isFav ? "currentColor" : "none");
+      }
+
+      function syncBodyModalLock() {
+        const anyOpen = resultModal.classList.contains("is-open") || settingsModal.classList.contains("is-open") || confirmModal.classList.contains("is-open");
+        document.body.classList.toggle("modal-open", anyOpen);
+      }
+
+      function openResultModal(item, rollNewLove = false) {
+        if (!item) return;
+        activeResultItem = item;
+        const name = state.settings.name || "よっちゃん";
+        const sender = state.settings.sender || "なおや";
+        const meta = CAT_META[item.cat] || { label: "朝ごはん", badge: "badge-bread" };
+
+        if (rollNewLove || !lastResultSnapshot || lastResultSnapshot.itemId !== item.id) {
+          const notes = state.settings.notes.length ? state.settings.notes : DEFAULT_NOTES;
+          const tickets = state.settings.tickets.length ? state.settings.tickets : DEFAULT_TICKETS;
+          const isTicket = Math.random() < 0.35;
+          const loveMsg = notes[Math.floor(Math.random() * notes.length)];
+          const ticket = isTicket ? tickets[Math.floor(Math.random() * tickets.length)] : "";
+          lastResultSnapshot = { itemId: item.id, loveMsg, isTicket, ticket };
+        }
+
+        resultKickerText.textContent = `${name}への 朝のひと皿`;
+        resultBadges.innerHTML = `
+          <span class="badge ${meta.badge}">${meta.label}</span>
+          ${item.time ? `<span class="badge" style="background:var(--bg-cream);color:var(--ink-soft);">目安 ${escapeHtml(item.time)}</span>` : ""}
+        `;
+        resultTitle.textContent = item.name;
+        resultNote.textContent = item.note || "今日もよっちゃんにとって素敵な一日になりますように。";
+
+        loveBox.classList.toggle("is-golden", lastResultSnapshot.isTicket);
+        if (lastResultSnapshot.isTicket) {
+          loveTag.innerHTML = "<span>✦</span><span>ATARI · 朝の愛＆チケット</span><span>✦</span>";
+          loveHeadline.textContent = lastResultSnapshot.loveMsg;
+          loveSub.innerHTML = `いつもがんばっている${escapeHtml(name)}へ、<br />朝のごほうび。`;
+          loveTicketBadge.style.display = "inline-block";
+          loveTicketBadge.textContent = `🎫 ${lastResultSnapshot.ticket}`;
+        } else {
+          loveTag.innerHTML = "<span>♥</span><span>MORNING LOVE</span><span>♥</span>";
+          loveHeadline.textContent = lastResultSnapshot.loveMsg;
+          loveSub.innerHTML = "今日もよっちゃんにとって<br />いい一日になりますように。";
+          loveTicketBadge.style.display = "none";
+        }
+        loveSignature.textContent = `— ${sender}より`;
+
+        updateFavButtonIcon(resultFavBtn, state.favorites.includes(item.id));
+
+        lastResultText.innerHTML = `さっき出た朝ごはん：<strong>${escapeHtml(item.name)}</strong>`;
+        lastResultBar.classList.add("is-show");
+
+        resultModal.classList.add("is-open");
+        resultModal.style.display = "flex";
+        resultModal.scrollTop = 0;
+        syncBodyModalLock();
+      }
+
+      function closeResultModal() {
+        resultModal.classList.remove("is-open");
+        resultModal.style.display = "none";
+        syncBodyModalLock();
+      }
+
+      function toggleFavorite(id) {
+        const idx = state.favorites.indexOf(id);
+        let added = false;
+        if (idx >= 0) state.favorites.splice(idx, 1);
+        else {
+          state.favorites.push(id);
+          added = true;
+        }
+        saveState();
+        renderCategoryChips();
+        renderMenuList();
+        showToast(added ? "お気に入りに追加しました" : "お気に入りから外しました");
+        return added;
+      }
+
+      function recordDecision(item) {
+        const now = new Date();
+        state.history.unshift({
+          id: item.id,
+          name: item.name,
+          cat: item.cat,
+          date: `${now.getMonth() + 1}/${now.getDate()}`
+        });
+        if (state.history.length > 6) state.history = state.history.slice(0, 6);
+        saveState();
+        renderHistory();
+        showToast(`朝ごはんは「${item.name}」に決定！`);
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          historyCard.style.display = "none";
+          return;
+        }
+        historyCard.style.display = "block";
+        historyList.innerHTML = "";
+        state.history.slice(0, 5).forEach(h => {
+          const meta = CAT_META[h.cat] || { label: "朝ごはん", badge: "badge-bread" };
+          const row = document.createElement("div");
+          row.className = "history-row";
+          row.innerHTML = `
+            <span class="history-name">${escapeHtml(h.name)}</span>
+            <span class="history-meta">
+              <span class="badge ${meta.badge}">${meta.label}</span>
+              <span>${escapeHtml(h.date)}</span>
+            </span>
+          `;
+          historyList.appendChild(row);
+        });
+      }
+
+      function renderMenuList() {
+        menuList.innerHTML = "";
+        state.menus.forEach(item => {
+          const meta = CAT_META[item.cat] || { label: "朝ごはん", badge: "badge-bread" };
+          const isFav = state.favorites.includes(item.id);
+          const el = document.createElement("div");
+          el.className = "menu-item";
+          el.innerHTML = `
+            <div class="menu-item-body">
+              <div class="menu-item-title">${escapeHtml(item.name)}</div>
+              <div class="menu-item-tags">
+                <span class="badge ${meta.badge}">${meta.label}</span>
+                ${item.time ? `<span>${escapeHtml(item.time)}</span>` : ""}
+              </div>
+            </div>
+            <div class="menu-item-actions">
+              <button type="button" class="fav-btn ${isFav ? "is-fav" : ""}" style="width:32px;height:32px;" aria-label="お気に入り">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+              <button type="button" class="del-btn" aria-label="削除">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14H6L5 6"></path>
+                  <path d="M10 11v6M14 11v6"></path>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          const favBtn = el.querySelector(".fav-btn");
+          favBtn.addEventListener("click", () => {
+            const added = toggleFavorite(item.id);
+            updateFavButtonIcon(favBtn, added);
+            if (activeCategory === "fav") pickWheelItems(false);
+          });
+
+          el.querySelector(".del-btn").addEventListener("click", () => {
+            if (state.menus.length <= 1) {
+              showToast("最低 1 品は残しておきましょう");
+              return;
+            }
+            openConfirm(`「${item.name}」を削除しますか？`, () => {
+              state.menus = state.menus.filter(m => m.id !== item.id);
+              state.favorites = state.favorites.filter(id => id !== item.id);
+              saveState();
+              renderCategoryChips();
+              renderMenuList();
+              pickWheelItems(false);
+              showToast(`「${item.name}」を削除しました`);
+            }, "削除する");
+          });
+
+          menuList.appendChild(el);
+        });
+      }
+
+      // Events
+      spinBtn.addEventListener("click", spinWheel);
+      hubSpinBtn.addEventListener("click", spinWheel);
+
+      reopenResultBtn.addEventListener("click", () => {
+        if (activeResultItem) openResultModal(activeResultItem, false);
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        pickWheelItems(true);
+        showToast("朝ごはんの候補を入れ替えました");
+      });
+
+      resetFilterBtn.addEventListener("click", () => {
+        activeCategory = "all";
+        renderCategoryChips();
+        pickWheelItems(false);
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        openConfirm("最近の朝ごはん履歴をクリアしますか？", () => {
+          state.history = [];
+          saveState();
+          renderHistory();
+          showToast("履歴をクリアしました");
+        }, "クリア");
+      });
+
+      soundToggle.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        updateSoundButton();
+        if (state.soundOn) {
+          playTick();
+          showToast("効果音をオンにしました");
+        } else {
+          showToast("効果音をオフにしました");
+        }
+      });
+
+      closeResultBtn.addEventListener("click", closeResultModal);
+      resultModal.addEventListener("click", e => {
+        if (e.target === resultModal) closeResultModal();
+      });
+
+      decideBtn.addEventListener("click", () => {
+        if (activeResultItem) recordDecision(activeResultItem);
+        closeResultModal();
+      });
+
+      respinBtn.addEventListener("click", () => {
+        closeResultModal();
+        setTimeout(() => spinWheel(), 140);
+      });
+
+      resultFavBtn.addEventListener("click", () => {
+        if (!activeResultItem) return;
+        const added = toggleFavorite(activeResultItem.id);
+        updateFavButtonIcon(resultFavBtn, added);
+      });
+
+      settingsBtn.addEventListener("click", () => {
+        settingName.value = state.settings.name || "よっちゃん";
+        settingSender.value = state.settings.sender || "なおや";
+        settingNotes.value = (state.settings.notes || []).join("\n");
+        settingTickets.value = (state.settings.tickets || []).join("\n");
+        renderMenuList();
+        settingsModal.classList.add("is-open");
+        settingsModal.style.display = "flex";
+        settingsModal.scrollTop = 0;
+        syncBodyModalLock();
+      });
+
+      function closeSettingsModal() {
+        settingsModal.classList.remove("is-open");
+        settingsModal.style.display = "none";
+        syncBodyModalLock();
+      }
+
+      closeSettingsBtn.addEventListener("click", closeSettingsModal);
+      settingsModal.addEventListener("click", e => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      document.querySelectorAll(".modal-switch-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.manage;
+          document.querySelectorAll(".modal-switch-btn").forEach(b => b.classList.toggle("is-active", b === btn));
+          document.querySelectorAll(".manage-section").forEach(sec => sec.classList.toggle("is-active", sec.id === `manage-${target}`));
+        });
+      });
+
+      addMenuForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("newName").value.trim();
+        if (!name) return;
+        state.menus.unshift({
+          id: "u_" + Date.now(),
+          name,
+          cat: document.getElementById("newCategory").value,
+          time: document.getElementById("newTime").value.trim(),
+          note: document.getElementById("newNote").value.trim() || "今日もいい一日のはじまりに。"
+        });
+        saveState();
+        addMenuForm.reset();
+        renderCategoryChips();
+        renderMenuList();
+        pickWheelItems(false);
+        showToast(`「${name}」を追加しました`);
+      });
+
+      settingsForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = settingName.value.trim() || "よっちゃん";
+        const sender = settingSender.value.trim() || "なおや";
+        const notes = settingNotes.value.split("\n").map(s => s.trim()).filter(Boolean);
+        const tickets = settingTickets.value.split("\n").map(s => s.trim()).filter(Boolean);
+        state.settings = {
+          name,
+          sender,
+          notes: notes.length ? notes : [...DEFAULT_NOTES],
+          tickets: tickets.length ? tickets : [...DEFAULT_TICKETS]
+        };
+        saveState();
+        updateGreeting();
+        closeSettingsModal();
+        showToast("設定を保存しました");
+      });
+
+      resetAllBtn.addEventListener("click", () => {
+        openConfirm("朝ごはんメニュー・お気に入り・メッセージ設定を初期状態に戻しますか？", () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch {}
+          state = loadState();
+          activeCategory = "all";
+          lastResultSnapshot = null;
+          lastResultBar.classList.remove("is-show");
+          updateGreeting();
+          updateSoundButton();
+          renderCategoryChips();
+          renderMenuList();
+          renderHistory();
+          pickWheelItems(false);
+          closeSettingsModal();
+          showToast("初期状態に戻しました");
+        }, "初期化する");
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (confirmModal.classList.contains("is-open")) { closeConfirmModal(); return; }
+          if (resultModal.classList.contains("is-open")) closeResultModal();
+          if (settingsModal.classList.contains("is-open")) closeSettingsModal();
+        }
+      });
+
+      window.addEventListener("resize", () => drawWheel());
+
+      // Init
+      updateGreeting();
+      updateSoundButton();
+      renderCategoryChips();
+      renderHistory();
+      pickWheelItems(false);
+    })();
+  </script>
+</body>
+</html>
