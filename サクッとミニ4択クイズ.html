@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ミニ4択クイズ" />
+  <meta name="theme-color" content="#ECF7F4" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>サクッとミニ4択クイズ</title>
+  <meta name="description" content="理科・社会・国語・算数のスキマ時間ミニ4択クイズ。リベンジ機能・レベルアップ付き。" />
+  <style>
+    :root {
+      --bg-top: #F2FBF8;
+      --bg-bottom: #E0F2EE;
+      --surface: #FFFFFF;
+      --surface-soft: #F4FAF8;
+      --mint: #2DA88E;
+      --mint-deep: #1E826D;
+      --mint-light: #D7F0E9;
+      --yellow: #F5B82E;
+      --yellow-soft: #FFF6DC;
+      --yellow-ink: #8C6206;
+      --coral: #E66465;
+      --coral-soft: #FDECEC;
+      --sky: #4D8FD6;
+      --sky-soft: #E9F3FC;
+      --purple: #7C6BC4;
+      --purple-soft: #F0EDFA;
+      --ink: #223532;
+      --ink-soft: #526B66;
+      --ink-muted: #78918C;
+      --border: #D2E7E1;
+      --shadow-sm: 0 4px 12px rgba(34, 53, 50, 0.06);
+      --shadow-md: 0 12px 30px rgba(34, 53, 50, 0.10);
+      --shadow-lg: 0 22px 50px rgba(24, 46, 42, 0.22);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      background: var(--bg-bottom);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 224, 130, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(132, 214, 196, 0.32) 0%, transparent 44%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding: env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 470px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    @media (min-width: 560px) {
+      .app-shell { padding: 28px 22px 36px; }
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mint-deep);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.is-active {
+      background: var(--mint-light);
+      border-color: var(--mint);
+      color: var(--mint-deep);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+
+    .app-subtitle {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Card */
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 20px 18px 22px;
+    }
+
+    /* Stats bar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--mint-deep);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* XP bar */
+    .xp-wrap {
+      margin-bottom: 16px;
+    }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .xp-track {
+      height: 9px;
+      border-radius: var(--radius-pill);
+      background: var(--mint-light);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--mint) 0%, #58C8AE 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Category grid */
+    .section-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 9px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+      color: var(--ink);
+    }
+
+    .cat-btn:active { transform: scale(0.97); }
+    .cat-btn.is-active {
+      border-color: var(--mint);
+      background: var(--mint-light);
+      color: var(--mint-deep);
+      box-shadow: 0 4px 12px rgba(45, 168, 142, 0.18);
+    }
+
+    .cat-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cat-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0.72;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 14px 20px;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #34B59A 0%, #1F8A73 100%);
+      box-shadow: 0 8px 20px rgba(31, 138, 115, 0.28);
+      cursor: pointer;
+      min-height: 52px;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--surface);
+      cursor: pointer;
+      min-height: 46px;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.98); }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-revenge {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 18px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--yellow-ink);
+      background: linear-gradient(135deg, #FFE082 0%, #F5B82E 100%);
+      box-shadow: 0 6px 16px rgba(245, 184, 46, 0.30);
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.is-active { display: block; animation: fadeUp 0.25s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Quiz View */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--mint-deep);
+    }
+
+    .quit-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-family: var(--font-sans);
+    }
+
+    .quiz-progress-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--mint-light);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow) 0%, #FFD466 100%);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    .subject-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .sub-science { background: var(--mint-light); color: var(--mint-deep); }
+    .sub-social { background: var(--yellow-soft); color: var(--yellow-ink); }
+    .sub-japanese { background: var(--coral-soft); color: #A93839; }
+    .sub-math { background: var(--sky-soft); color: #245C99; }
+
+    .question-text {
+      margin: 0 0 18px;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 50px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--mint);
+      background: #FFFFFF;
+    }
+
+    .option-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    .opt-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--ink-soft);
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--mint);
+      background: var(--mint-light);
+      color: var(--mint-deep);
+    }
+
+    .option-btn.is-correct .opt-mark {
+      border-color: var(--mint);
+      background: var(--mint);
+      color: #FFFFFF;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+      color: #A93839;
+    }
+
+    .option-btn.is-wrong .opt-mark {
+      border-color: var(--coral);
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .feedback-box {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .feedback-box.is-show { display: block; animation: fadeUp 0.2s ease both; }
+    .feedback-box.is-ok {
+      background: var(--mint-light);
+      border: 1.5px solid var(--mint);
+      color: #1B5A4D;
+    }
+    .feedback-box.is-ng {
+      background: var(--coral-soft);
+      border: 1.5px solid #EFA8A8;
+      color: #8F2E2F;
+    }
+
+    .feedback-head {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    /* Result View */
+    .result-hero {
+      text-align: center;
+      padding: 8px 0 14px;
+    }
+
+    .result-emoji {
+      font-size: 46px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .result-score {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--mint-deep);
+      margin: 0 0 6px;
+    }
+
+    .result-msg {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .xp-gain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--yellow-soft);
+      border: 1.5px solid var(--yellow);
+      color: var(--yellow-ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 46, 42, 0.50);
+      backdrop-filter: blur(4px);
+      display: none;
+      padding: 18px 16px;
+      overflow-y: auto;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      margin: auto;
+      background: #FFFFFF;
+      border: 2px solid var(--mint-light);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      padding-right: 34px;
+    }
+
+    .add-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px rgba(45, 168, 142, 0.14);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .q-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+
+    .q-item-text {
+      min-width: 0;
+      flex: 1;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover { background: var(--coral-soft); color: var(--coral); }
+
+    .danger-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10005;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(34, 53, 50, 0.94);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 10020;
+      white-space: nowrap;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-top">
+        <div class="level-pill">
+          <span>★</span>
+          <span id="headerLevel">Lv.1 みならい</span>
+        </div>
+        <div class="header-actions">
+          <button id="soundToggle" class="icon-btn" type="button" aria-label="効果音オン・オフ" title="効果音">
+            <svg id="soundIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" type="button" aria-label="問題を追加・管理" title="問題を追加・管理">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <h1 class="app-title">サクッとミニ4択クイズ</h1>
+      <p class="app-subtitle">スキマ時間にレベルアップしよう</p>
+    </header>
+
+    <main>
+      <!-- HOME VIEW -->
+      <section id="viewHome" class="card view is-active">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div id="statToday" class="stat-val">0</div>
+            <div class="stat-label">きょうのせいかい</div>
+          </div>
+          <div class="stat-box">
+            <div id="statTotal" class="stat-val">0</div>
+            <div class="stat-label">ごうけい</div>
+          </div>
+          <div class="stat-box">
+            <div id="statWrong" class="stat-val">0</div>
+            <div class="stat-label">リベンジまち</div>
+          </div>
+        </div>
+
+        <div class="xp-wrap">
+          <div class="xp-meta">
+            <span id="xpLabel">XP 0 / 50</span>
+            <span id="nextLevelLabel">つぎのレベルまで 50</span>
+          </div>
+          <div class="xp-track">
+            <div id="xpFill" class="xp-fill"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button id="startBtn" type="button" class="btn-primary">クイズをスタート！（各教科1問・計4問）</button>
+          <button id="homeRevengeBtn" type="button" class="btn-revenge" style="display:none;">リベンジに挑戦する</button>
+        </div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section id="viewQuiz" class="card view">
+        <div class="quiz-top">
+          <span id="progressLabel" class="progress-label">第 1 問 / 4 問</span>
+          <button id="quitBtn" type="button" class="quit-btn">もどる</button>
+        </div>
+        <div class="quiz-progress-track">
+          <div id="quizProgressFill" class="quiz-progress-fill"></div>
+        </div>
+
+        <span id="subjectBadge" class="subject-badge sub-science">理科</span>
+        <h2 id="questionText" class="question-text"></h2>
+
+        <div id="optionsList" class="options-list"></div>
+
+        <div id="feedbackBox" class="feedback-box">
+          <div id="feedbackHead" class="feedback-head"></div>
+          <div id="feedbackBody"></div>
+        </div>
+
+        <button id="nextBtn" type="button" class="btn-primary" style="display:none;">つぎの問題へ</button>
+      </section>
+
+      <!-- RESULT VIEW -->
+      <section id="viewResult" class="card view">
+        <div class="result-hero">
+          <div id="resultEmoji" class="result-emoji">🎉</div>
+          <h2 id="resultScore" class="result-score">5 / 5 問せいかい！</h2>
+          <p id="resultMsg" class="result-msg"></p>
+          <div id="xpGainPill" class="xp-gain-pill">★ +50 XP ゲット！</div>
+        </div>
+
+        <div class="result-actions">
+          <button id="retryWrongBtn" type="button" class="btn-revenge" style="display:none;">まちがえた問題をリベンジ！</button>
+          <button id="playAgainBtn" type="button" class="btn-primary">もう1かい挑戦する</button>
+          <button id="backHomeBtn" type="button" class="btn-secondary">トップにもどる</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">右上の歯車から、じゅくやテストの問題を追加できるよ</footer>
+  </div>
+
+  <!-- MANAGE MODAL -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+    <div class="modal-card">
+      <button id="closeSettingsBtn" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      <h2 id="manageTitle" class="modal-title">問題を追加・管理</h2>
+
+      <form id="addQForm" class="add-box">
+        <div class="field-grid">
+          <div class="field">
+            <label for="newSubject">教科</label>
+            <select id="newSubject">
+              <option value="science">理科</option>
+              <option value="social">社会</option>
+              <option value="japanese">国語</option>
+              <option value="math">算数</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newAnswer">せいかい</label>
+            <select id="newAnswer">
+              <option value="0">1ばん</option>
+              <option value="1">2ばん</option>
+              <option value="2">3ばん</option>
+              <option value="3">4ばん</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newQ">問題文</label>
+          <textarea id="newQ" rows="2" placeholder="例：日本でいちばん長い川は？" required></textarea>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label for="opt0">1ばん</label><input id="opt0" type="text" required /></div>
+          <div class="field"><label for="opt1">2ばん</label><input id="opt1" type="text" required /></div>
+          <div class="field"><label for="opt2">3ばん</label><input id="opt2" type="text" required /></div>
+          <div class="field"><label for="opt3">4ばん</label><input id="opt3" type="text" required /></div>
+        </div>
+        <div class="field">
+          <label for="newExp">解説（任意）</label>
+          <input id="newExp" type="text" placeholder="例：新潟県と長野県をながれているよ" />
+        </div>
+        <button type="submit" class="btn-primary" style="min-height:44px;font-size:14px;">問題を追加する</button>
+      </form>
+
+      <div id="qList" class="q-list"></div>
+      <div style="margin-top:12px;text-align:right;">
+        <button id="resetAllBtn" type="button" class="danger-link">初期データにリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" style="z-index:10010;">
+    <div class="modal-card" style="max-width:340px;text-align:center;">
+      <p id="confirmMessage" style="margin:0 0 16px;font-size:15px;font-weight:700;line-height:1.6;"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary" style="min-height:44px;">やめる</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary" style="min-height:44px;font-size:14px;">はい</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "kids_mini_quiz_v1";
+      const ROUND_SIZE = 5;
+      const XP_PER_LEVEL = 50;
+      const XP_PER_CORRECT = 10;
+      const MARKS = ["1", "2", "3", "4"];
+
+      const CATEGORIES = [
+        { id: "all", label: "おまかせ", icon: "✨" },
+        { id: "revenge", label: "リベンジ", icon: "🔥" },
+        { id: "science", label: "理科", icon: "🔬" },
+        { id: "social", label: "社会", icon: "🗺️" },
+        { id: "japanese", label: "国語", icon: "📖" },
+        { id: "math", label: "算数", icon: "📐" }
+      ];
+
+      const SUB_META = {
+        science: { label: "理科", cls: "sub-science" },
+        social: { label: "社会", cls: "sub-social" },
+        japanese: { label: "国語", cls: "sub-japanese" },
+        math: { label: "算数", cls: "sub-math" }
+      };
+
+      const TITLES = ["みならい", "チャレンジャー", "たんけんか", "ものしり", "クイズはかせ", "レジェンド"];
+
+      const DEFAULT_QUESTIONS = [
+        // 理科
+        { id: "s1", subject: "science", q: "植物が日光を使って、葉の中ででんぷんを作るはたらきは？", options: ["光合成", "蒸散", "呼吸", "発芽"], answer: 0, exp: "日光・水・二酸化炭素から栄養（でんぷん）を作るはたらきだよ。" },
+        { id: "s2", subject: "science", q: "水がこおって氷になるとき、体積はどうなる？", options: ["少し減る", "変わらない", "少し増える", "半分になる"], answer: 2, exp: "水は氷になると体積が約1.1倍に増えるよ。" },
+        { id: "s3", subject: "science", q: "磁石のN極とS極を近づけるとどうなる？", options: ["引き合う", "しりぞけ合う", "何も起きない", "消えてしまう"], answer: 0, exp: "ちがう極どうしは引き合い、同じ極どうしはしりぞけ合うよ。" },
+        { id: "s4", subject: "science", q: "てこで支点から力点までのきょりを長くすると、必要な力はどうなる？", options: ["大きくなる", "変わらない", "小さくてすむ", "2倍になる"], answer: 2, exp: "長いぼうを使うと、小さい力でも重いものを動かせるよ。" },
+        { id: "s5", subject: "science", q: "ふつうの水がわき上がって水蒸気になる温度は？", options: ["50℃", "80℃", "100℃", "120℃"], answer: 2, exp: "ふつうの気圧では、100℃で水が沸騰するよ。" },
+        { id: "s6", subject: "science", q: "満月から次の満月になるまでの日数は、およそ何日？", options: ["約7日", "約15日", "約29.5日", "約60日"], answer: 2, exp: "月はおよそ29.5日かけて満ち欠けを1しゅうするよ。" },
+        // 社会
+        { id: "g1", subject: "social", q: "日本でいちばん面積が大きい都道府県は？", options: ["北海道", "岩手県", "長野県", "東京都"], answer: 0, exp: "北海道は全国の面積の約5分の1をしめているよ。" },
+        { id: "g2", subject: "social", q: "日本でいちばん長い川は？", options: ["利根川", "信濃川", "石狩川", "淀川"], answer: 1, exp: "信濃川は長野県から新潟県を流れる、長さ367kmの川だよ。" },
+        { id: "g3", subject: "social", q: "日本でいちばん高い山は？", options: ["北岳", "阿蘇山", "富士山", "白山"], answer: 2, exp: "富士山の高さは3776mだよ。" },
+        { id: "g4", subject: "social", q: "日本でいちばん面積が広い湖は？", options: ["霞ヶ浦", "サロマ湖", "猪苗代湖", "琵琶湖"], answer: 3, exp: "滋賀県にある琵琶湖が日本一広い湖だよ。" },
+        { id: "g5", subject: "social", q: "日本でいちばん面積が小さい都道府県は？", options: ["大阪府", "香川県", "東京都", "沖縄県"], answer: 1, exp: "四国にある香川県がいちばん小さいよ。" },
+        { id: "g6", subject: "social", q: "東北地方の日本海側などでさかんな農業は？", options: ["稲作（米づくり）", "お茶づくり", "みかんづくり", "さとうきびづくり"], answer: 0, exp: "新潟県や秋田県・山形県など、お米づくりがとてもさかんだよ。" },
+        // 国語
+        { id: "j1", subject: "japanese", q: "「一石二鳥」の意味にいちばん近いのは？", options: ["1つのことで2つの得をする", "いつもケンカする", "すぐにあきらめる", "とても静かなこと"], answer: 0, exp: "1つの行動で2つのよい結果が得られることだよ。" },
+        { id: "j2", subject: "japanese", q: "「猫の手も借りたい」はどんなようす？", options: ["ねむたい", "とてもいそがしい", "おなかがすいた", "退屈している"], answer: 1, exp: "だれでもいいから手伝ってほしいほど忙しいようすだよ。" },
+        { id: "j3", subject: "japanese", q: "「犬も歩けば棒に当たる」の意味に近いのは？", options: ["思わぬことに出会う", "道にまよう", "すぐに怒られる", "よく走る"], answer: 0, exp: "外へ出て何かすると、思いがけない出来事に会うことだよ。" },
+        { id: "j4", subject: "japanese", q: "「花より団子」の意味は？", options: ["見た目より実用的なものがよい", "お団子は甘い", "花はよく枯れる", "春が大好き"], answer: 0, exp: "きれいな見た目より、実際に役立つもののほうがよいことだよ。" },
+        { id: "j5", subject: "japanese", q: "「油を売る」の意味は？", options: ["料理をする", "仕事をとちゅうでサボる", "お買い物に行く", "転んでしまう"], answer: 1, exp: "むだ話などををして、仕事をなまけることだよ。" },
+        { id: "j6", subject: "japanese", q: "「五十歩百歩」の意味は？", options: ["50回走る", "多少ちがっても結果はほぼ同じ", "とても大きな差", "一歩ずつすすむ"], answer: 1, exp: "見た目のちがいはあっても、ほんとうは大差ないことだよ。" },
+        // 算数
+        { id: "m1", subject: "math", q: "12と18の最大公約数は？", options: ["3", "4", "6", "9"], answer: 2, exp: "12と18をどちらもわり切れるいちばん大きな数は6だよ。" },
+        { id: "m2", subject: "math", q: "4と6の最小公倍数は？", options: ["8", "12", "18", "24"], answer: 1, exp: "4の倍数（4,8,12…）と6の倍数（6,12…）で最初にそろうのが12！" },
+        { id: "m3", subject: "math", q: "時速60kmで2時間30分走ると、何km進む？", options: ["120km", "140km", "150km", "180km"], answer: 2, exp: "60 × 2.5 ＝ 150km になるよ。" },
+        { id: "m4", subject: "math", q: "底辺10cm、高さ6cmの三角形の面積は？", options: ["16cm²", "30cm²", "40cm²", "60cm²"], answer: 1, exp: "10 × 6 ÷ 2 ＝ 30cm² だよ。" },
+        { id: "m5", subject: "math", q: "2000円の20%引きはいくら？", options: ["1400円", "1600円", "1800円", "1980円"], answer: 1, exp: "20%引きはもとの80%（0.8）。2000 × 0.8 ＝ 1600円だよ。" },
+        { id: "m6", subject: "math", q: "1時間15分は何分？", options: ["65分", "75分", "85分", "115分"], answer: 1, exp: "1時間＝60分なので、60＋15＝75分だよ。" }
+      ];
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) throw new Error("empty");
+          const p = JSON.parse(raw);
+          return {
+            questions: Array.isArray(p.questions) && p.questions.length ? p.questions : DEFAULT_QUESTIONS.map(q => ({ ...q })),
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+            xp: Number(p.xp) || 0,
+            totalCorrect: Number(p.totalCorrect) || 0,
+            todayDate: p.todayDate || todayKey(),
+            todayCorrect: p.todayDate === todayKey() ? (Number(p.todayCorrect) || 0) : 0,
+            soundOn: Boolean(p.soundOn)
+          };
+        } catch {
+          return {
+            questions: DEFAULT_QUESTIONS.map(q => ({ ...q })),
+            wrongIds: [],
+            xp: 0,
+            totalCorrect: 0,
+            todayDate: todayKey(),
+            todayCorrect: 0,
+            soundOn: false
+          };
+        }
+      }
+
+      let state = loadState();
+      let selectedCat = "all";
+      let roundQuestions = [];
+      let roundIndex = 0;
+      let roundCorrect = 0;
+      let roundWrongIds = [];
+      let answered = false;
+      let toastTimer = null;
+      let audioCtx = null;
+      let confirmCb = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      // DOM
+      const headerLevel = document.getElementById("headerLevel");
+      const statToday = document.getElementById("statToday");
+      const statTotal = document.getElementById("statTotal");
+      const statWrong = document.getElementById("statWrong");
+      const xpLabel = document.getElementById("xpLabel");
+      const nextLevelLabel = document.getElementById("nextLevelLabel");
+      const xpFill = document.getElementById("xpFill");
+      const homeRevengeBtn = document.getElementById("homeRevengeBtn");
+      const startBtn = document.getElementById("startBtn");
+
+      const viewHome = document.getElementById("viewHome");
+      const viewQuiz = document.getElementById("viewQuiz");
+      const viewResult = document.getElementById("viewResult");
+
+      const progressLabel = document.getElementById("progressLabel");
+      const quizProgressFill = document.getElementById("quizProgressFill");
+      const quitBtn = document.getElementById("quitBtn");
+      const subjectBadge = document.getElementById("subjectBadge");
+      const questionText = document.getElementById("questionText");
+      const optionsList = document.getElementById("optionsList");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const feedbackHead = document.getElementById("feedbackHead");
+      const feedbackBody = document.getElementById("feedbackBody");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const resultEmoji = document.getElementById("resultEmoji");
+      const resultScore = document.getElementById("resultScore");
+      const resultMsg = document.getElementById("resultMsg");
+      const xpGainPill = document.getElementById("xpGainPill");
+      const retryWrongBtn = document.getElementById("retryWrongBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const backHomeBtn = document.getElementById("backHomeBtn");
+
+      const soundToggle = document.getElementById("soundToggle");
+      const soundIcon = document.getElementById("soundIcon");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const addQForm = document.getElementById("addQForm");
+      const qList = document.getElementById("qList");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmMessage = document.getElementById("confirmMessage");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2200);
+      }
+
+      function showView(v) {
+        [viewHome, viewQuiz, viewResult].forEach(el => el.classList.toggle("is-active", el === v));
+      }
+
+      function openConfirm(msg, onOk, okLabel = "はい") {
+        confirmMessage.textContent = msg;
+        confirmOkBtn.textContent = okLabel;
+        confirmCb = onOk;
+        confirmModal.classList.add("is-open");
+        document.body.classList.add("modal-open");
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.remove("is-open");
+        confirmCb = null;
+        if (!settingsModal.classList.contains("is-open")) document.body.classList.remove("modal-open");
+      }
+
+      confirmCancelBtn.addEventListener("click", closeConfirm);
+      confirmModal.addEventListener("click", e => { if (e.target === confirmModal) closeConfirm(); });
+      confirmOkBtn.addEventListener("click", () => {
+        const fn = confirmCb;
+        closeConfirm();
+        if (typeof fn === "function") fn();
+      });
+
+      function ensureAudio() {
+        try {
+          if (!state.soundOn) return null;
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playSound(type) {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (type === "ok") {
+            [523.25, 659.25, 783.99].forEach((f, i) => {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = "sine";
+              o.frequency.setValueAtTime(f, now + i * 0.06);
+              g.gain.setValueAtTime(0.06, now + i * 0.06);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.3);
+            });
+          } else if (type === "ng") {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(220, now);
+            o.frequency.linearRampToValueAtTime(160, now + 0.18);
+            g.gain.setValueAtTime(0.07, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now); o.stop(now + 0.24);
+          } else if (type === "fanfare") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = "sine";
+              o.frequency.setValueAtTime(f, now + i * 0.09);
+              g.gain.setValueAtTime(0.06, now + i * 0.09);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.48);
+            });
+          }
+        } catch {}
+      }
+
+      function updateSoundBtn() {
+        soundToggle.classList.toggle("is-active", state.soundOn);
+        soundIcon.innerHTML = state.soundOn
+          ? `<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`
+          : `<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+      }
+
+      function launchConfetti() {
+        try {
+          const canvas = document.getElementById("confettiCanvas");
+          const ctx = canvas.getContext("2d");
+          const w = (canvas.width = window.innerWidth);
+          const h = (canvas.height = window.innerHeight);
+          const colors = ["#2DA88E", "#F5B82E", "#4D8FD6", "#E66465", "#7C6BC4", "#A7E3D4"];
+          const pieces = Array.from({ length: 48 }, () => ({
+            x: w * 0.5 + (Math.random() - 0.5) * 140,
+            y: h * 0.3,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -Math.random() * 7 - 2,
+            size: 6 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1
+          }));
+          const start = performance.now();
+          function draw(now) {
+            const t = now - start;
+            ctx.clearRect(0, 0, w, h);
+            let alive = 0;
+            pieces.forEach(p => {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += p.vrot;
+              if (t > 1100) p.alpha = Math.max(0, 1 - (t - 1100) / 700);
+              if (p.alpha <= 0 || p.y > h + 20) return;
+              alive++;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+              ctx.restore();
+            });
+            if (alive > 0 && t < 1900) requestAnimationFrame(draw);
+            else ctx.clearRect(0, 0, w, h);
+          }
+          requestAnimationFrame(draw);
+        } catch {}
+      }
+
+      function getPool(cat) {
+        if (cat === "all") return state.questions;
+        if (cat === "revenge") return state.questions.filter(q => state.wrongIds.includes(q.id));
+        return state.questions.filter(q => q.subject === cat);
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function renderHome() {
+        if (state.todayDate !== todayKey()) {
+          state.todayDate = todayKey();
+          state.todayCorrect = 0;
+          saveState();
+        }
+        const level = Math.floor(state.xp / XP_PER_LEVEL) + 1;
+        const modXp = state.xp % XP_PER_LEVEL;
+        const title = TITLES[Math.min(level - 1, TITLES.length - 1)];
+
+        headerLevel.textContent = `Lv.${level} ${title}`;
+        statToday.textContent = state.todayCorrect;
+        statTotal.textContent = state.totalCorrect;
+        statWrong.textContent = state.wrongIds.filter(id => state.questions.some(q => q.id === id)).length;
+        xpLabel.textContent = `XP ${modXp} / ${XP_PER_LEVEL}`;
+        nextLevelLabel.textContent = `つぎのレベルまで ${XP_PER_LEVEL - modXp}`;
+        xpFill.style.width = `${(modXp / XP_PER_LEVEL) * 100}%`;
+
+        const wrongCount = state.wrongIds.filter(id => state.questions.some(q => q.id === id)).length;
+        const balancedCount = ["science", "social", "japanese", "math"].filter(
+          sub => state.questions.some(q => q.subject === sub)
+        ).length;
+        startBtn.disabled = balancedCount === 0;
+        startBtn.textContent = balancedCount === 0
+          ? "問題を追加してね"
+          : `クイズをスタート！（各教科1問・計${balancedCount}問）`;
+
+        if (wrongCount > 0) {
+          homeRevengeBtn.style.display = "block";
+          homeRevengeBtn.textContent = `🔥 リベンジに挑戦する（${wrongCount}問）`;
+        } else {
+          homeRevengeBtn.style.display = "none";
+        }
+      }
+
+      function buildBalancedRound() {
+        const subjects = ["science", "social", "japanese", "math"];
+        const picked = [];
+        subjects.forEach(sub => {
+          const list = state.questions.filter(q => q.subject === sub);
+          if (list.length) {
+            picked.push(list[Math.floor(Math.random() * list.length)]);
+          }
+        });
+        return shuffle(picked);
+      }
+
+      function startRound(customQuestions) {
+        const selected = customQuestions
+          ? shuffle(customQuestions).slice(0, ROUND_SIZE)
+          : buildBalancedRound();
+        if (!selected.length) {
+          showToast("このコースには問題がないよ");
+          return;
+        }
+        roundQuestions = selected;
+        roundIndex = 0;
+        roundCorrect = 0;
+        roundWrongIds = [];
+        showView(viewQuiz);
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        answered = false;
+        const q = roundQuestions[roundIndex];
+        const total = roundQuestions.length;
+        const meta = SUB_META[q.subject] || SUB_META.science;
+
+        progressLabel.textContent = `第 ${roundIndex + 1} 問 / ${total} 問`;
+        quizProgressFill.style.width = `${(roundIndex / total) * 100}%`;
+        subjectBadge.textContent = meta.label;
+        subjectBadge.className = `subject-badge ${meta.cls}`;
+        questionText.textContent = q.q;
+
+        feedbackBox.className = "feedback-box";
+        nextBtn.style.display = "none";
+
+        optionsList.innerHTML = "";
+        q.options.forEach((text, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="opt-mark">${MARKS[idx]}</span><span></span>`;
+          btn.lastElementChild.textContent = text;
+          btn.addEventListener("click", () => handleAnswer(idx, btn));
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(idx, clickedBtn) {
+        if (answered) return;
+        answered = true;
+        ensureAudio();
+        const q = roundQuestions[roundIndex];
+        const buttons = optionsList.querySelectorAll(".option-btn");
+        buttons.forEach(b => b.disabled = true);
+
+        const isCorrect = idx === q.answer;
+        if (isCorrect) {
+          clickedBtn.classList.add("is-correct");
+          roundCorrect++;
+          state.xp += XP_PER_CORRECT;
+          state.totalCorrect++;
+          state.todayCorrect++;
+          state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+          feedbackBox.className = "feedback-box is-show is-ok";
+          feedbackHead.textContent = "⭕ せいかい！ +10 XP";
+          playSound("ok");
+        } else {
+          clickedBtn.classList.add("is-wrong");
+          buttons[q.answer]?.classList.add("is-correct");
+          roundWrongIds.push(q.id);
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+          feedbackBox.className = "feedback-box is-show is-ng";
+          feedbackHead.textContent = `❌ おしい！ せいかいは「${q.options[q.answer]}」`;
+          playSound("ng");
+        }
+        saveState();
+
+        feedbackBody.textContent = q.exp || "";
+        quizProgressFill.style.width = `${((roundIndex + 1) / roundQuestions.length) * 100}%`;
+        nextBtn.textContent = roundIndex + 1 < roundQuestions.length ? "つぎの問題へ" : "結果を見る！";
+        nextBtn.style.display = "block";
+      }
+
+      function showResult() {
+        const total = roundQuestions.length;
+        const gained = roundCorrect * XP_PER_CORRECT;
+        resultScore.textContent = `${roundCorrect} / ${total} 問せいかい！`;
+        xpGainPill.textContent = `★ +${gained} XP ゲット！`;
+
+        if (roundCorrect === total) {
+          resultEmoji.textContent = "🏆";
+          resultMsg.textContent = "パーフェクト！すごい集中力だったね！";
+          playSound("fanfare");
+          launchConfetti();
+        } else if (roundCorrect >= Math.ceil(total * 0.6)) {
+          resultEmoji.textContent = "🎉";
+          resultMsg.textContent = "ナイスチャレンジ！この調子でいこう！";
+          playSound("fanfare");
+        } else {
+          resultEmoji.textContent = "💪";
+          resultMsg.textContent = "いい練習になったね！リベンジでさらに伸びるよ！";
+        }
+
+        retryWrongBtn.style.display = roundWrongIds.length > 0 ? "block" : "none";
+        showView(viewResult);
+      }
+
+      function renderQList() {
+        qList.innerHTML = "";
+        state.questions.forEach(q => {
+          const meta = SUB_META[q.subject] || SUB_META.science;
+          const row = document.createElement("div");
+          row.className = "q-item";
+          row.innerHTML = `<span class="subject-badge ${meta.cls}" style="margin:0;flex-shrink:0;">${meta.label}</span><span class="q-item-text"></span><button type="button" class="del-btn" aria-label="削除">🗑</button>`;
+          row.querySelector(".q-item-text").textContent = q.q;
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            if (state.questions.length <= 1) {
+              showToast("最低 1 問は残しておこう");
+              return;
+            }
+            openConfirm(`「${q.q.slice(0, 18)}…」を削除しますか？`, () => {
+              state.questions = state.questions.filter(item => item.id !== q.id);
+              state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+              saveState();
+              renderQList();
+              renderHome();
+              showToast("削除しました");
+            }, "削除する");
+          });
+          qList.appendChild(row);
+        });
+      }
+
+      // Events
+      startBtn.addEventListener("click", () => startRound());
+      homeRevengeBtn.addEventListener("click", () => {
+        const wrongList = state.questions.filter(q => state.wrongIds.includes(q.id));
+        if (wrongList.length) startRound(wrongList);
+      });
+      nextBtn.addEventListener("click", () => {
+        if (roundIndex + 1 < roundQuestions.length) {
+          roundIndex++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      quitBtn.addEventListener("click", () => {
+        renderHome();
+        showView(viewHome);
+      });
+
+      backHomeBtn.addEventListener("click", () => {
+        renderHome();
+        showView(viewHome);
+      });
+
+      playAgainBtn.addEventListener("click", () => startRound());
+
+      retryWrongBtn.addEventListener("click", () => {
+        const list = state.questions.filter(q => roundWrongIds.includes(q.id));
+        if (list.length) startRound(list);
+      });
+
+      soundToggle.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        updateSoundBtn();
+        if (state.soundOn) {
+          playSound("ok");
+          showToast("効果音をオンにしました");
+        } else {
+          showToast("効果音をオフにしました");
+        }
+      });
+
+      settingsBtn.addEventListener("click", () => {
+        renderQList();
+        settingsModal.classList.add("is-open");
+        document.body.classList.add("modal-open");
+      });
+
+      function closeSettings() {
+        settingsModal.classList.remove("is-open");
+        if (!confirmModal.classList.contains("is-open")) document.body.classList.remove("modal-open");
+      }
+
+      closeSettingsBtn.addEventListener("click", closeSettings);
+      settingsModal.addEventListener("click", e => { if (e.target === settingsModal) closeSettings(); });
+
+      addQForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const qText = document.getElementById("newQ").value.trim();
+        const opts = [0, 1, 2, 3].map(i => document.getElementById(`opt${i}`).value.trim());
+        if (!qText || opts.some(o => !o)) return;
+        state.questions.unshift({
+          id: "u_" + Date.now(),
+          subject: document.getElementById("newSubject").value,
+          q: qText,
+          options: opts,
+          answer: Number(document.getElementById("newAnswer").value),
+          exp: document.getElementById("newExp").value.trim()
+        });
+        saveState();
+        addQForm.reset();
+        renderQList();
+        renderHome();
+        showToast("問題を追加したよ！");
+      });
+
+      resetAllBtn.addEventListener("click", () => {
+        openConfirm("問題やXP・記録をすべて初期状態に戻しますか？", () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch {}
+          state = loadState();
+          selectedCat = "all";
+          renderQList();
+          renderHome();
+          closeSettings();
+          showToast("初期状態に戻しました");
+        }, "リセット");
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (confirmModal.classList.contains("is-open")) closeConfirm();
+          else if (settingsModal.classList.contains("is-open")) closeSettings();
+        }
+      });
+
+      updateSoundBtn();
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
