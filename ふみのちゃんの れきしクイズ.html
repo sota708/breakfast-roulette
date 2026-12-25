@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="れきしクイズ">
+  <meta name="theme-color" content="#3b82f6">
+  <title>ふみのちゃんの れきしクイズ</title>
+  <style>
+    :root {
+      --bg-top: #eef6ff;
+      --bg-bottom: #fff6ec;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --border: #e2e8f0;
+      --shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(251, 191, 36, 0.16) 0, rgba(251, 191, 36, 0) 34%),
+        radial-gradient(circle at 88% 18%, rgba(244, 114, 182, 0.14) 0, rgba(244, 114, 182, 0) 32%),
+        radial-gradient(circle at 82% 85%, rgba(59, 130, 246, 0.14) 0, rgba(59, 130, 246, 0) 35%),
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding: 16px 14px 36px;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .level-badge {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid rgba(191, 219, 254, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-emoji {
+      font-size: 46px;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      letter-spacing: 6px;
+    }
+
+    .title {
+      margin: 0;
+      text-align: center;
+      font-size: 26px;
+      line-height: 1.3;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 8px 0 18px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .xp-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .xp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .xp-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #ec4899, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-revenge {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f97316, #f59e0b);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      padding: 12px 16px;
+    }
+
+    .btn-next {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.26);
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-count {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .era-badge {
+      background: var(--accent-soft);
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mode-badge {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .streak-pill {
+      background: var(--pink-soft);
+      color: #be185d;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-text {
+      font-size: 19px;
+      line-height: 1.55;
+      font-weight: 800;
+      margin: 0 0 18px;
+      color: #0f172a;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-label {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #14532d;
+    }
+
+    .choice-btn.correct .choice-label {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #881337;
+    }
+
+    .choice-btn.wrong .choice-label {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .choice-btn.dim {
+      opacity: 0.55;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px;
+      animation: popIn 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    .feedback-box.ok {
+      background: linear-gradient(135deg, #fff1f2 0%, #fef9c3 50%, #dcfce7 100%);
+      border: 2px solid #f9a8d4;
+    }
+
+    .feedback-box.ng {
+      background: #fff1f2;
+      border: 2px solid #fda4af;
+    }
+
+    .feedback-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0 0 4px;
+      line-height: 1.35;
+    }
+
+    .feedback-box.ok .feedback-title {
+      color: #be185d;
+    }
+
+    .feedback-box.ng .feedback-title {
+      color: #be123c;
+    }
+
+    .feedback-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #15803d;
+      margin: 0 0 10px;
+    }
+
+    .feedback-box.ng .feedback-sub {
+      color: #9f1239;
+    }
+
+    .wrong-img-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 10px;
+    }
+
+    .wrong-img {
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 2.5px solid #fda4af;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.16);
+      animation: cryWobble 0.6s ease;
+    }
+
+    @keyframes cryWobble {
+      0% { transform: scale(0.85) rotate(0deg); }
+      25% { transform: scale(1.04) rotate(-5deg); }
+      50% { transform: scale(1.02) rotate(5deg); }
+      75% { transform: scale(1.01) rotate(-3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .explanation {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+
+    .result-score-wrap {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+
+    .result-emoji {
+      font-size: 54px;
+      line-height: 1.15;
+    }
+
+    .result-score {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 6px 0 4px;
+    }
+
+    .result-msg {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #be185d;
+      line-height: 1.4;
+    }
+
+    .levelup-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      margin: 12px 0;
+      animation: popIn 0.32s ease;
+    }
+
+    .xp-earned {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-radius: 999px;
+      display: inline-block;
+      padding: 5px 14px;
+      margin-top: 8px;
+    }
+
+    .review-list {
+      margin: 18px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .review-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .review-mark {
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .review-mark.ok { color: var(--success); }
+    .review-mark.ng { color: var(--danger); }
+
+    .review-q {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .review-a {
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .footer-actions {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    .confirm-panel {
+      margin-top: 10px;
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #9f1239;
+    }
+
+    .confirm-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .confirm-btns button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .confirm-yes {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .confirm-no {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 400px) {
+      .card { padding: 20px 16px; }
+      .title { font-size: 23px; }
+      .question-text { font-size: 17px; }
+      .choice-btn { font-size: 15px; padding: 12px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="level-pill">
+        <span class="level-badge" id="top-level">Lv.1</span>
+        <span id="top-xp">0 XP</span>
+      </div>
+      <button type="button" class="sound-btn" id="sound-toggle" aria-label="音のオン・オフ">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label">音 ON</span>
+      </button>
+    </div>
+
+    <!-- スタート画面 -->
+    <section class="card" id="start-screen">
+      <div class="hero-emoji">🏯📜✨</div>
+      <h1 class="title">ふみのちゃんの<br>れきしクイズ</h1>
+      <p class="subtitle">小学校の歴史 4択クイズ（1回5問・全30問）</p>
+
+      <div class="xp-box">
+        <div class="xp-row">
+          <span id="start-rank">れきしみならい</span>
+          <span id="start-xp-text">つぎのレベルまで 50 XP</span>
+        </div>
+        <div class="xp-track">
+          <div class="xp-fill" id="start-xp-fill"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-num" id="stat-rounds">0</div>
+          <div class="stat-label">クリアかいすう</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-correct">0</div>
+          <div class="stat-label">せいかいすう</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-label">さいこうれんぞく</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="start-btn">
+        🚀 クイズをはじめる（5問）
+      </button>
+
+      <button type="button" class="btn btn-revenge hidden" id="revenge-btn">
+        🔥 リベンジに挑戦する（<span id="revenge-count">0</span>問）
+      </button>
+
+      <div class="footer-actions">
+        <button type="button" class="link-btn" id="reset-open-btn">きろくをリセットする</button>
+        <div class="confirm-panel hidden" id="reset-confirm">
+          <div>これまでのレベルやきろくをけしますか？</div>
+          <div class="confirm-btns">
+            <button type="button" class="confirm-yes" id="reset-yes-btn">けす</button>
+            <button type="button" class="confirm-no" id="reset-no-btn">やめる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- クイズ画面 -->
+    <section class="card hidden" id="quiz-screen">
+      <div class="quiz-meta">
+        <div class="meta-left">
+          <span class="q-count" id="q-count">1 / 5</span>
+          <span class="era-badge" id="q-era">奈良時代</span>
+          <span class="mode-badge hidden" id="q-mode-badge">リベンジ</span>
+        </div>
+        <span class="streak-pill hidden" id="streak-pill">🔥 2れんぞく！</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <h2 class="question-text" id="question-text"></h2>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback-box hidden" id="feedback-box">
+        <div class="wrong-img-wrap hidden" id="wrong-img-wrap">
+          <img class="wrong-img" id="wrong-img" src="data:image/jpeg;base64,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" alt="泣いているウンコのイラスト">
+        </div>
+        <p class="feedback-title" id="feedback-title"></p>
+        <p class="feedback-sub" id="feedback-sub"></p>
+        <div class="explanation" id="feedback-explanation"></div>
+      </div>
+
+      <button type="button" class="btn btn-next hidden" id="next-btn">つぎのもんだいへ →</button>
+    </section>
+
+    <!-- 結果画面 -->
+    <section class="card hidden" id="result-screen">
+      <div class="result-score-wrap">
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <div class="result-score" id="result-score">5 / 5</div>
+        <p class="result-msg" id="result-msg"></p>
+        <div class="xp-earned" id="xp-earned">+50 XP</div>
+      </div>
+
+      <div class="levelup-banner hidden" id="levelup-banner"></div>
+
+      <div class="review-list" id="review-list"></div>
+
+      <button type="button" class="btn btn-primary" id="retry-btn">🔄 もう1かいやる（5問）</button>
+      <button type="button" class="btn btn-revenge hidden" id="result-revenge-btn">
+        🔥 リベンジに挑戦する（<span id="result-revenge-count">0</span>問）
+      </button>
+      <button type="button" class="btn btn-secondary" id="home-btn">🏠 トップにもどる</button>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "fumino_history_quiz_v1";
+      const ROUND_SIZE = 5;
+      const LABELS = ["ア", "イ", "ウ", "エ"];
+
+      const QUESTIONS = [
+        {
+          id: "jomon_1",
+          era: "縄文時代",
+          q: "縄文時代につくられた、なわの模様がついたどきは何とよばれますか？",
+          choices: ["縄文土器", "弥生土器", "須恵器", "埴輪"],
+          answer: 0,
+          exp: "表面になわの目のような模様があることから「縄文土器」とよばれます。にたきに使われていました。"
+        },
+        {
+          id: "jomon_2",
+          era: "縄文時代",
+          q: "縄文時代の人々が住んでいた、地面をほってつくった家はどれですか？",
+          choices: ["竪穴住居", "高床倉庫", "寝殿造", "書院造"],
+          answer: 0,
+          exp: "地面をほって柱を立て、わらや草で屋根をふいた「竪穴住居」でくらしていました。"
+        },
+        {
+          id: "yayoi_1",
+          era: "弥生時代",
+          q: "弥生時代に大陸から日本へ伝わり、生活が大きく変わった農業は何ですか？",
+          choices: ["稲作（米づくり）", "小麦づくり", "羊の牧畜", "綿花づくり"],
+          answer: 0,
+          exp: "米づくり（稲作）が広まると、人々が一つの場所にとどまってくらすようになり、ムラができました。"
+        },
+        {
+          id: "yayoi_2",
+          era: "弥生時代",
+          q: "弥生時代に、ねずみやしっけから米をまもるために建てられた建物はどれですか？",
+          choices: ["高床倉庫", "竪穴住居", "天守閣", "正倉院"],
+          answer: 0,
+          exp: "床を高くして「ねずみ返し」をつけた「高床倉庫」に、とれた米をしまっていました。"
+        },
+        {
+          id: "kofun_1",
+          era: "古墳時代",
+          q: "大阪府堺市にある、日本最大の前方後円墳はどれですか？",
+          choices: ["大仙古墳（仁徳天皇陵）", "キトラ古墳", "高松塚古墳", "稲荷山古墳"],
+          answer: 0,
+          exp: "かぎ穴のような形をした「前方後円墳」で、全長は約486メートルもあります。"
+        },
+        {
+          id: "asuka_1",
+          era: "飛鳥時代",
+          q: "「冠位十二階」や「十七条の憲法」を定めた飛鳥時代の人物はだれですか？",
+          choices: ["聖徳太子", "中大兄皇子", "聖武天皇", "菅原道真"],
+          answer: 0,
+          exp: "聖徳太子（厩戸皇子）は、才能のある人を役人にえらぶ「冠位十二階」などを定めました。"
+        },
+        {
+          id: "asuka_2",
+          era: "飛鳥時代",
+          q: "645年から始まった「大化の改新」の中心となった2人はだれですか？",
+          choices: ["中大兄皇子と中臣鎌足", "聖徳太子と蘇我馬子", "源頼朝と北条時政", "足利尊氏と足利義満"],
+          answer: 0,
+          exp: "中大兄皇子（のちの天智天皇）と中臣鎌足（藤原鎌足）が力を合わせて、天皇中心の政治をめざしました。"
+        },
+        {
+          id: "nara_1",
+          era: "奈良時代",
+          q: "710年に奈良につくられた、唐の都を手本にした都の名前は何ですか？",
+          choices: ["平城京", "平安京", "藤原京", "長岡京"],
+          answer: 0,
+          exp: "「なんと（710）大きな平城京」でおぼえよう！碁盤の目のような町なみが特徴でした。"
+        },
+        {
+          id: "nara_2",
+          era: "奈良時代",
+          q: "仏教の力で国をまもろうと、奈良の東大寺に大仏づくりを命じた天皇はだれですか？",
+          choices: ["聖武天皇", "桓武天皇", "天智天皇", "明治天皇"],
+          answer: 0,
+          exp: "災害や伝染病がつづいたため、聖武天皇が全国の人々の協力で大仏を造らせました。"
+        },
+        {
+          id: "nara_3",
+          era: "奈良時代",
+          q: "奈良時代に、すすんだ文化や制度を学ぶため中国（唐）へ送られた使者は何ですか？",
+          choices: ["遣唐使", "遣隋使", "朝鮮通信使", "岩倉使節団"],
+          answer: 0,
+          exp: "危険な海をわたって「遣唐使」が唐へいき、仏教や法律、文字などの文化を日本に持ち帰りました。"
+        },
+        {
+          id: "heian_1",
+          era: "平安時代",
+          q: "794年に都を京都（平安京）にうつした天皇はだれですか？",
+          choices: ["桓武天皇", "聖武天皇", "天武天皇", "後醍醐天皇"],
+          answer: 0,
+          exp: "「鳴くよ（794）うぐいす平安京」でおなじみ。桓武天皇が新しい政治のために都をうつしました。"
+        },
+        {
+          id: "heian_2",
+          era: "平安時代",
+          q: "平安時代に、世界でも有名な長い物語「源氏物語」を書いた女性はだれですか？",
+          choices: ["紫式部", "清少納言", "小野小町", "北条政子"],
+          answer: 0,
+          exp: "紫式部は仮名文字をつかって「源氏物語」を書きました。日本らしい「国風文化」を代表する作品です。"
+        },
+        {
+          id: "heian_3",
+          era: "平安時代",
+          q: "平安時代に、随筆「枕草子」を書いた女性はだれですか？",
+          choices: ["清少納言", "紫式部", "額田王", "出雲阿国"],
+          answer: 0,
+          exp: "「春はあけぼの…」ではじまる「枕草子」を清少納言が書きました。"
+        },
+        {
+          id: "kamakura_1",
+          era: "鎌倉時代",
+          q: "鎌倉幕府を開いて、武士の政治をはじめた人物はだれですか？",
+          choices: ["源頼朝", "源義経", "平清盛", "足利尊氏"],
+          answer: 0,
+          exp: "源頼朝が征夷大将軍になり、鎌倉に幕府を開いて御家人との「御恩と奉公」のしくみをつくりました。"
+        },
+        {
+          id: "kamakura_2",
+          era: "鎌倉時代",
+          q: "鎌倉時代に、元の軍が2度も日本におしよせてきたできごとを何といいますか？",
+          choices: ["元寇", "応仁の乱", "関ヶ原の戦い", "戊辰戦争"],
+          answer: 0,
+          exp: "モンゴル帝国（元）のフビライ・ハンが九州北部にせめてきましたが、武士たちがふせぎました。"
+        },
+        {
+          id: "muromachi_1",
+          era: "室町時代",
+          q: "京都の北山に「金閣（金閣寺）」を建てた室町幕府の3代将軍はだれですか？",
+          choices: ["足利義満", "足利義政", "足利尊氏", "徳川家光"],
+          answer: 0,
+          exp: "足利義満は金閣を建てたほか、明との貿易（勘合貿易）もすすめました。"
+        },
+        {
+          id: "muromachi_2",
+          era: "室町時代",
+          q: "京都の東山に「銀閣（銀閣寺）」を建てた室町幕府の8代将軍はだれですか？",
+          choices: ["足利義政", "足利義満", "織田信長", "豊臣秀吉"],
+          answer: 0,
+          exp: "足利義政の時代に、わび・さびを大切にする「東山文化」が広まりました。"
+        },
+        {
+          id: "muromachi_3",
+          era: "室町時代",
+          q: "1543年、ポルトガル人によって日本に鉄砲が伝えられた島はどこですか？",
+          choices: ["種子島", "対馬", "沖縄", "壱岐"],
+          answer: 0,
+          exp: "鹿児島県の種子島に流れついた船から鉄砲が伝わり、戦いのやり方が大きく変わりました。"
+        },
+        {
+          id: "muromachi_4",
+          era: "室町時代",
+          q: "1549年、鹿児島にやって来て日本にキリスト教を伝えた宣教師はだれですか？",
+          choices: ["フランシスコ・ザビエル", "ペリー", "マゼラン", "コロンブス"],
+          answer: 0,
+          exp: "ザビエルが伝えたキリスト教は、南蛮貿易とともに西日本を中心に広まりました。"
+        },
+        {
+          id: "sengoku_1",
+          era: "戦国時代",
+          q: "「長篠の戦い」で鉄砲を上手につかい、武田軍をやぶった武将はだれですか？",
+          choices: ["織田信長", "平清盛", "源頼朝", "坂本龍馬"],
+          answer: 0,
+          exp: "織田信長は鉄砲隊をいかして長篠の戦いに勝ち、天下統一に近づきました。"
+        },
+        {
+          id: "azuchi_1",
+          era: "安土桃山時代",
+          q: "全国を統一し、「太閤検地」や「刀狩」を行った人物はだれですか？",
+          choices: ["豊臣秀吉", "徳川家康", "織田信長", "武田信玄"],
+          answer: 0,
+          exp: "豊臣秀吉は田畑の広さを調べる太閤検地と、農民から武器を取り上げる刀狩で、身分を分けました。"
+        },
+        {
+          id: "edo_1",
+          era: "江戸時代",
+          q: "1600年に徳川家康と石田三成らが戦った、天下分け目の戦いはどれですか？",
+          choices: ["関ヶ原の戦い", "壇ノ浦の戦い", "川中島の戦い", "鳥羽・伏見の戦い"],
+          answer: 0,
+          exp: "岐阜県の関ヶ原の戦いに勝った徳川家康は、1603年に江戸幕府を開きました。"
+        },
+        {
+          id: "edo_2",
+          era: "江戸時代",
+          q: "大名を1年おきに江戸と領地に行き来させる「参勤交代」を制度として整えた3代将軍はだれですか？",
+          choices: ["徳川家光", "徳川家康", "徳川綱吉", "徳川慶喜"],
+          answer: 0,
+          exp: "徳川家光は参勤交代や鎖国のしくみを整え、幕府の力を強めました。"
+        },
+        {
+          id: "edo_3",
+          era: "江戸時代",
+          q: "1853年、黒船をひきいて浦賀（神奈川県）にやって来たアメリカ人はだれですか？",
+          choices: ["ペリー", "ザビエル", "ハリス", "ケンペル"],
+          answer: 0,
+          exp: "ペリーの来航をきっかけに、日本は開国へと向かいました。"
+        },
+        {
+          id: "edo_4",
+          era: "江戸時代",
+          q: "幕末に、なかが悪かった薩摩藩と長州藩が手をつなぐ「薩長同盟」に力をつくした人物はだれですか？",
+          choices: ["坂本龍馬", "西郷隆盛", "大久保利通", "勝海舟"],
+          answer: 0,
+          exp: "土佐藩出身の坂本龍馬の仲立ちで、薩長同盟がむすばれました。"
+        },
+        {
+          id: "meiji_1",
+          era: "明治時代",
+          q: "1889年に発布された、日本で最初の近代的な憲法はどれですか？",
+          choices: ["大日本帝国憲法", "日本国憲法", "十七条の憲法", "御成敗式目"],
+          answer: 0,
+          exp: "伊藤博文らが中心となってつくった「大日本帝国憲法」が発布され、翌年に国会が開かれました。"
+        },
+        {
+          id: "meiji_2",
+          era: "明治時代",
+          q: "1904年に始まった、日本とロシアの戦争を何といいますか？",
+          choices: ["日露戦争", "日清戦争", "第一次世界大戦", "戊辰戦争"],
+          answer: 0,
+          exp: "満州や朝鮮半島をめぐる争いから日露戦争がおこり、アメリカの仲立ちでポーツマス条約が結ばれました。"
+        },
+        {
+          id: "meiji_3",
+          era: "明治時代",
+          q: "明治時代に、日本の産業を育てるため群馬県につくられた官営工場はどれですか？",
+          choices: ["富岡製糸場", "八幡製鉄所", "佐渡金山", "石見銀山"],
+          answer: 0,
+          exp: "生糸をつくる「富岡製糸場」は、今では世界遺産にも登録されています。"
+        },
+        {
+          id: "taisho_1",
+          era: "大正時代",
+          q: "1925年に制定された、25歳以上のすべての男子に選挙権をあたえる法律はどれですか？",
+          choices: ["普通選挙法", "治安維持法", "教育勅語", "地租改正"],
+          answer: 0,
+          exp: "それまで税金を多くおさめた人だけだった選挙権が、25歳以上の男子全員に広がりました。"
+        },
+        {
+          id: "showa_1",
+          era: "昭和時代",
+          q: "1964年にアジアで初めて開催された、世界的なスポーツの大会は何ですか？",
+          choices: ["東京オリンピック", "大阪万博", "長野オリンピック", "札幌オリンピック"],
+          answer: 0,
+          exp: "同じ1964年には東海道新幹線も開業し、日本のくらしが大きく進歩しました。"
+        }
+      ];
+
+      const CORRECT_TITLES = [
+        "ふみのちゃんおめでとう！🎉",
+        "ふみのちゃんおめでとう！大せいかい！✨",
+        "やったね！ふみのちゃんおめでとう！🌟",
+        "すごい！ふみのちゃんおめでとう！🎊"
+      ];
+
+      const CORRECT_SUBS = [
+        "その調子！れきし博士になれそう！",
+        "バッチリおぼえてるね！",
+        "ナイス判断！とってもカッコいいよ！",
+        "きらきらスタンプ 1コゲット！"
+      ];
+
+      const RANKS = [
+        { lv: 1, name: "れきしみならい" },
+        { lv: 2, name: "じだいチャレンジャー" },
+        { lv: 3, name: "ものがたりハンター" },
+        { lv: 4, name: "じょうずなれきしずき" },
+        { lv: 5, name: "れきしナイト" },
+        { lv: 6, name: "じだいマスター" },
+        { lv: 7, name: "れきしのたつじん" },
+        { lv: 8, name: "伝説のれきし博士" }
+      ];
+
+      function defaultState() {
+        return {
+          xp: 0,
+          rounds: 0,
+          totalCorrect: 0,
+          bestStreak: 0,
+          revengeIds: [],
+          soundOn: true
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed, {
+            revengeIds: Array.isArray(parsed.revengeIds) ? parsed.revengeIds : []
+          });
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      let state = loadState();
+      let audioCtx = null;
+
+      let session = {
+        mode: "normal",
+        questions: [],
+        index: 0,
+        streak: 0,
+        roundCorrect: 0,
+        results: [],
+        answered: false,
+        startLevel: 1
+      };
+
+      function getLevelInfo(xp) {
+        const level = Math.floor(xp / 50) + 1;
+        const into = xp % 50;
+        const pct = Math.min(100, Math.round((into / 50) * 100));
+        let rankName = RANKS[0].name;
+        for (const r of RANKS) {
+          if (level >= r.lv) rankName = r.name;
+        }
+        return { level, into, toNext: 50 - into, pct, rankName };
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+
+          function beep(freq, start, dur, vol, wave) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave || "triangle";
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(0.0001, now + start);
+            gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur + 0.02);
+          }
+
+          if (type === "correct") {
+            beep(523.25, 0.0, 0.16, 0.14, "triangle");
+            beep(659.25, 0.09, 0.18, 0.14, "triangle");
+            beep(783.99, 0.18, 0.28, 0.16, "triangle");
+          } else if (type === "wrong") {
+            beep(260, 0.0, 0.16, 0.11, "sine");
+            beep(220, 0.14, 0.22, 0.1, "sine");
+          } else if (type === "clear") {
+            beep(523.25, 0.0, 0.15, 0.14, "triangle");
+            beep(659.25, 0.12, 0.15, 0.14, "triangle");
+            beep(783.99, 0.24, 0.15, 0.14, "triangle");
+            beep(1046.5, 0.36, 0.42, 0.16, "triangle");
+          }
+        } catch (e) {
+          // ignore audio errors
+        }
+      }
+
+      // Confetti animation
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRaf = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function launchConfetti(count) {
+        const colors = ["#f43f5e", "#f59e0b", "#3b82f6", "#10b981", "#ec4899", "#a855f7", "#fde047"];
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.35 + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 10,
+            vy: -Math.random() * 9 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!confettiRaf) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces = confettiPieces.filter((p) => p.life > 0 && p.y < canvas.height + 30);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.24;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.011;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (confettiPieces.length > 0) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        } else {
+          confettiRaf = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      // DOM elements
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+
+      const topLevel = document.getElementById("top-level");
+      const topXp = document.getElementById("top-xp");
+      const soundToggle = document.getElementById("sound-toggle");
+      const soundIcon = document.getElementById("sound-icon");
+      const soundLabel = document.getElementById("sound-label");
+
+      const startRank = document.getElementById("start-rank");
+      const startXpText = document.getElementById("start-xp-text");
+      const startXpFill = document.getElementById("start-xp-fill");
+      const statRounds = document.getElementById("stat-rounds");
+      const statCorrect = document.getElementById("stat-correct");
+      const statStreak = document.getElementById("stat-streak");
+      const startBtn = document.getElementById("start-btn");
+      const revengeBtn = document.getElementById("revenge-btn");
+      const revengeCount = document.getElementById("revenge-count");
+
+      const resetOpenBtn = document.getElementById("reset-open-btn");
+      const resetConfirm = document.getElementById("reset-confirm");
+      const resetYesBtn = document.getElementById("reset-yes-btn");
+      const resetNoBtn = document.getElementById("reset-no-btn");
+
+      const qCount = document.getElementById("q-count");
+      const qEra = document.getElementById("q-era");
+      const qModeBadge = document.getElementById("q-mode-badge");
+      const streakPill = document.getElementById("streak-pill");
+      const progressFill = document.getElementById("progress-fill");
+      const questionText = document.getElementById("question-text");
+      const choicesEl = document.getElementById("choices");
+      const feedbackBox = document.getElementById("feedback-box");
+      const wrongImgWrap = document.getElementById("wrong-img-wrap");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackSub = document.getElementById("feedback-sub");
+      const feedbackExp = document.getElementById("feedback-explanation");
+      const nextBtn = document.getElementById("next-btn");
+
+      const resultEmoji = document.getElementById("result-emoji");
+      const resultScore = document.getElementById("result-score");
+      const resultMsg = document.getElementById("result-msg");
+      const xpEarned = document.getElementById("xp-earned");
+      const levelupBanner = document.getElementById("levelup-banner");
+      const reviewList = document.getElementById("review-list");
+      const retryBtn = document.getElementById("retry-btn");
+      const resultRevengeBtn = document.getElementById("result-revenge-btn");
+      const resultRevengeCount = document.getElementById("result-revenge-count");
+      const homeBtn = document.getElementById("home-btn");
+
+      function showScreen(name) {
+        startScreen.classList.toggle("hidden", name !== "start");
+        quizScreen.classList.toggle("hidden", name !== "quiz");
+        resultScreen.classList.toggle("hidden", name !== "result");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderHeaderAndStats() {
+        const info = getLevelInfo(state.xp);
+        topLevel.textContent = "Lv." + info.level;
+        topXp.textContent = state.xp + " XP";
+        startRank.textContent = info.rankName;
+        startXpText.textContent = "つぎのレベルまで " + info.toNext + " XP";
+        startXpFill.style.width = info.pct + "%";
+        statRounds.textContent = String(state.rounds);
+        statCorrect.textContent = String(state.totalCorrect);
+        statStreak.textContent = String(state.bestStreak);
+
+        const validRevenge = state.revengeIds.filter((id) => QUESTIONS.some((q) => q.id === id));
+        state.revengeIds = validRevenge;
+        if (validRevenge.length > 0) {
+          revengeCount.textContent = String(validRevenge.length);
+          revengeBtn.classList.remove("hidden");
+        } else {
+          revengeBtn.classList.add("hidden");
+        }
+
+        soundIcon.textContent = state.soundOn ? "🔊" : "🔇";
+        soundLabel.textContent = state.soundOn ? "音 ON" : "音 OFF";
+      }
+
+      function startQuiz(mode) {
+        let pool;
+        if (mode === "revenge") {
+          const revengeSet = QUESTIONS.filter((q) => state.revengeIds.includes(q.id));
+          pool = shuffle(revengeSet).slice(0, ROUND_SIZE);
+          if (pool.length === 0) {
+            mode = "normal";
+            pool = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
+          }
+        } else {
+          pool = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
+        }
+
+        const prepared = pool.map((q) => {
+          const items = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+          const mixed = shuffle(items);
+          return {
+            id: q.id,
+            era: q.era,
+            q: q.q,
+            choices: mixed,
+            exp: q.exp
+          };
+        });
+
+        session = {
+          mode,
+          questions: prepared,
+          index: 0,
+          streak: 0,
+          roundCorrect: 0,
+          results: [],
+          answered: false,
+          startLevel: getLevelInfo(state.xp).level
+        };
+
+        renderQuestion();
+        showScreen("quiz");
+      }
+
+      function renderQuestion() {
+        const cur = session.questions[session.index];
+        const total = session.questions.length;
+
+        session.answered = false;
+        qCount.textContent = (session.index + 1) + " / " + total;
+        qEra.textContent = cur.era;
+        qModeBadge.classList.toggle("hidden", session.mode !== "revenge");
+
+        if (session.streak >= 2) {
+          streakPill.textContent = "🔥 " + session.streak + "れんぞく！";
+          streakPill.classList.remove("hidden");
+        } else {
+          streakPill.classList.add("hidden");
+        }
+
+        const pct = Math.round(((session.index) / total) * 100);
+        progressFill.style.width = pct + "%";
+
+        questionText.textContent = cur.q;
+        choicesEl.innerHTML = "";
+
+        cur.choices.forEach((choice, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-label">${LABELS[idx]}</span><span>${choice.text}</span>`;
+          btn.addEventListener("click", () => handleAnswer(idx));
+          choicesEl.appendChild(btn);
+        });
+
+        wrongImgWrap.classList.add("hidden");
+        feedbackBox.classList.add("hidden");
+        nextBtn.classList.add("hidden");
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (session.answered) return;
+        session.answered = true;
+
+        const cur = session.questions[session.index];
+        const total = session.questions.length;
+        const buttons = choicesEl.querySelectorAll(".choice-btn");
+        const correctIdx = cur.choices.findIndex((c) => c.isCorrect);
+        const isCorrect = selectedIdx === correctIdx;
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === correctIdx) {
+            btn.classList.add("correct");
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.add("wrong");
+          } else {
+            btn.classList.add("dim");
+          }
+        });
+
+        progressFill.style.width = Math.round(((session.index + 1) / total) * 100) + "%";
+
+        if (isCorrect) {
+          session.roundCorrect += 1;
+          session.streak += 1;
+          state.totalCorrect += 1;
+          if (session.streak > state.bestStreak) {
+            state.bestStreak = session.streak;
+          }
+          // Remove from revenge list if cleared
+          state.revengeIds = state.revengeIds.filter((id) => id !== cur.id);
+
+          const title = CORRECT_TITLES[Math.floor(Math.random() * CORRECT_TITLES.length)];
+          const sub = session.streak >= 2
+            ? `${session.streak}れんぞくせいかい！` + CORRECT_SUBS[Math.floor(Math.random() * CORRECT_SUBS.length)]
+            : CORRECT_SUBS[Math.floor(Math.random() * CORRECT_SUBS.length)];
+
+          wrongImgWrap.classList.add("hidden");
+          feedbackBox.className = "feedback-box ok";
+          feedbackTitle.textContent = title;
+          feedbackSub.textContent = sub;
+          playTone("correct");
+          launchConfetti(42);
+        } else {
+          session.streak = 0;
+          if (!state.revengeIds.includes(cur.id)) {
+            state.revengeIds.push(cur.id);
+          }
+
+          wrongImgWrap.classList.remove("hidden");
+          feedbackBox.className = "feedback-box ng";
+          feedbackTitle.textContent = "おしい！つぎはいけるよ！";
+          feedbackSub.textContent = `こたえは「${LABELS[correctIdx]}：${cur.choices[correctIdx].text}」だよ`;
+          playTone("wrong");
+        }
+
+        session.results.push({
+          era: cur.era,
+          q: cur.q,
+          correctText: cur.choices[correctIdx].text,
+          ok: isCorrect
+        });
+
+        feedbackExp.textContent = cur.exp;
+        feedbackBox.classList.remove("hidden");
+
+        nextBtn.textContent = session.index + 1 < total ? "つぎのもんだいへ →" : "けっかをみる →";
+        nextBtn.classList.remove("hidden");
+
+        saveState();
+        renderHeaderAndStats();
+      }
+
+      function showResults() {
+        const total = session.questions.length;
+        const okCount = session.roundCorrect;
+        const bonus = okCount === total ? 20 : 10;
+        const earned = okCount * 10 + bonus;
+
+        state.rounds += 1;
+        state.xp += earned;
+        saveState();
+
+        const newLevel = getLevelInfo(state.xp).level;
+        renderHeaderAndStats();
+
+        resultScore.textContent = `${okCount} / ${total}`;
+        xpEarned.textContent = `+${earned} XP ゲット！`;
+
+        if (okCount === total) {
+          resultEmoji.textContent = "👑🎊🎉";
+          resultMsg.textContent = "パーフェクト！ふみのちゃん、おめでとう！！";
+          playTone("clear");
+          launchConfetti(90);
+        } else if (okCount >= Math.ceil(total * 0.6)) {
+          resultEmoji.textContent = "🌟🎉";
+          resultMsg.textContent = "ふみのちゃん、よくがんばったね！おめでとう！";
+          playTone("clear");
+          launchConfetti(55);
+        } else {
+          resultEmoji.textContent = "💪✨";
+          resultMsg.textContent = "ふみのちゃん、ナイスチャレンジ！リベンジでおぼえよう！";
+        }
+
+        if (newLevel > session.startLevel) {
+          const info = getLevelInfo(state.xp);
+          levelupBanner.textContent = `🎊 レベルアップ！Lv.${newLevel}「${info.rankName}」になったよ！`;
+          levelupBanner.classList.remove("hidden");
+        } else {
+          levelupBanner.classList.add("hidden");
+        }
+
+        reviewList.innerHTML = "";
+        session.results.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "review-item";
+          row.innerHTML = `
+            <div class="review-mark ${item.ok ? "ok" : "ng"}">${item.ok ? "○" : "×"}</div>
+            <div>
+              <div class="review-q">[${item.era}] ${item.q}</div>
+              <div class="review-a">こたえ：${item.correctText}</div>
+            </div>
+          `;
+          reviewList.appendChild(row);
+        });
+
+        if (state.revengeIds.length > 0) {
+          resultRevengeCount.textContent = String(state.revengeIds.length);
+          resultRevengeBtn.classList.remove("hidden");
+        } else {
+          resultRevengeBtn.classList.add("hidden");
+        }
+
+        showScreen("result");
+      }
+
+      // Event listeners
+      startBtn.addEventListener("click", () => startQuiz("normal"));
+      revengeBtn.addEventListener("click", () => startQuiz("revenge"));
+      retryBtn.addEventListener("click", () => startQuiz("normal"));
+      resultRevengeBtn.addEventListener("click", () => startQuiz("revenge"));
+      homeBtn.addEventListener("click", () => {
+        renderHeaderAndStats();
+        showScreen("start");
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (session.index + 1 < session.questions.length) {
+          session.index += 1;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      soundToggle.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        renderHeaderAndStats();
+      });
+
+      resetOpenBtn.addEventListener("click", () => {
+        resetConfirm.classList.toggle("hidden");
+      });
+      resetNoBtn.addEventListener("click", () => {
+        resetConfirm.classList.add("hidden");
+      });
+      resetYesBtn.addEventListener("click", () => {
+        state = defaultState();
+        saveState();
+        renderHeaderAndStats();
+        resetConfirm.classList.add("hidden");
+      });
+
+      // Init
+      renderHeaderAndStats();
+    })();
+  </script>
+</body>
+</html>
